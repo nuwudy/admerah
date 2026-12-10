@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    --color-obsidian-950: #080706;
+    --color-obsidian-900: #0e0c0a;
+    --color-obsidian-800: #161310;
+    --color-obsidian-700: #211d18;
+    --color-obsidian-600: #2f2922;
+
+    --color-gold-100: #fbf3dc;
+    --color-gold-200: #f3dfa2;
+    --color-gold-300: #e6c77a;
+    --color-gold-400: #d4af37;
+    --color-gold-500: #b88e2f;
+    --color-gold-600: #8f6b1e;
+
+    --color-ivory-100: #f7f2e8;
+    --color-ivory-200: #e7decb;
+    --color-ivory-300: #b8ad99;
+    --color-ivory-400: #8a806f;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: #080706;
+        color: #f7f2e8;
+        font-family: var(--font-sans);
+    }
+
+    body {
+        background-color: #080706;
+        color: #f7f2e8;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background-color: rgba(212, 175, 55, 0.35);
+        color: #fbf3dc;
+    }
+}
+
+/* Signature Gold Shimmer & Surface Utilities */
+.text-gold-gradient {
+    background: linear-gradient(135deg, #f3dfa2 0%, #d4af37 48%, #b88e2f 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.bg-gold-gradient {
+    background: linear-gradient(135deg, #e6c77a 0%, #d4af37 50%, #b88e2f 100%);
+}
+
+.bg-gold-gradient:hover {
+    background: linear-gradient(135deg, #f3dfa2 0%, #e0bc4a 50%, #c69c36 100%);
+}
+
+.border-gold-subtle {
+    border-color: rgba(212, 175, 55, 0.22);
+}
+
+.border-gold-strong {
+    border-color: rgba(212, 175, 55, 0.55);
+}
+
+.glass-obsidian {
+    background: rgba(14, 12, 10, 0.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.card-luxury {
+    background: linear-gradient(180deg, rgba(26, 22, 18, 0.9) 0%, rgba(14, 12, 10, 0.96) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.16);
+    transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.card-luxury:hover {
+    border-color: rgba(212, 175, 55, 0.48);
+    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.85), 0 0 28px -12px rgba(212, 175, 55, 0.22);
+}
+
+/* Fine golden wave ornament inspired by Admerah packaging */
+.admerah-wave-bg {
+    background-image:
+        radial-gradient(circle at 15% 20%, rgba(212, 175, 55, 0.11), transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(184, 142, 47, 0.09), transparent 50%);
+}
+
+/* Subtle reveal animation */
+.reveal-fade {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-fade.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Custom thin gold scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b0a09;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(212, 175, 55, 0.32);
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(212, 175, 55, 0.55);
+}
