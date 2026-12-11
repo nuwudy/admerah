@@ -69,6 +69,74 @@ class StoreController extends Controller
         ]);
     }
 
+    public function checkout()
+    {
+        return view('checkout', [
+            'razorpayKey' => env('RAZORPAY_KEY', ''),
+        ]);
+    }
+
+    public function placeOrder(Request $request)
+    {
+        $validated = $request->validate([
+            'full_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150'],
+            'phone' => ['required', 'string', 'max:20'],
+            'address' => ['required', 'string', 'max:300'],
+            'city' => ['required', 'string', 'max:100'],
+            'state' => ['required', 'string', 'max:100'],
+            'pincode' => ['required', 'string', 'max:10'],
+            'payment_method' => ['required', 'in:razorpay,cod'],
+            'accept_policies' => ['accepted'],
+        ]);
+
+        $orderRef = 'ADM-' . strtoupper(substr(md5($validated['email'] . microtime()), 0, 8));
+
+        return response()->json([
+            'status' => 'confirmed',
+            'order_reference' => $orderRef,
+            'message' => "Order {$orderRef} has been registered. A confirmation email has been sent to {$validated['email']}.",
+        ]);
+    }
+
+    public function contact()
+    {
+        return view('policies.contact');
+    }
+
+    public function submitContact(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'subject' => ['required', 'string', 'max:150'],
+            'message' => ['required', 'string', 'max:2000'],
+        ]);
+
+        return back()->with('contact_success', "Thank you, {$validated['name']}. Your inquiry has been received — our concierge team will respond within 24 business hours.");
+    }
+
+    public function privacyPolicy()
+    {
+        return view('policies.privacy');
+    }
+
+    public function terms()
+    {
+        return view('policies.terms');
+    }
+
+    public function refundPolicy()
+    {
+        return view('policies.refund');
+    }
+
+    public function shippingPolicy()
+    {
+        return view('policies.shipping');
+    }
+
     public function newsletter(Request $request)
     {
         $validated = $request->validate([

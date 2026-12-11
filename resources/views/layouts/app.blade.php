@@ -126,11 +126,14 @@
                     <p class="text-sm text-ivory-300/85 leading-relaxed max-w-sm">
                         A contemporary luxury house uniting heritage Indian attar mastery, full-grain Italian leathercraft, and sculpted ready-to-wear for discerning men and women.
                     </p>
-                    <div class="flex items-center gap-4 pt-2 text-xs tracking-[0.18em] uppercase text-gold-300/90">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-xs tracking-[0.14em] text-gold-300/90">
                         <span>admerah.com</span>
                         <span class="text-gold-400/40">•</span>
-                        <span>concierge@admerah.com</span>
+                        <a href="mailto:care@admerah.com" class="hover:text-gold-200 transition">care@admerah.com</a>
+                        <span class="text-gold-400/40">•</span>
+                        <a href="tel:+919495249224" class="hover:text-gold-200 transition">+91 94952 49224</a>
                     </div>
+                    <p class="text-xs text-ivory-400">Memon Mohalla, Kochi, Kerala, India</p>
                 </div>
 
                 <div class="lg:col-span-2 space-y-4">
@@ -146,43 +149,58 @@
                 <div class="lg:col-span-2 space-y-4">
                     <h4 class="text-xs tracking-[0.25em] uppercase text-gold-300 font-semibold">The House</h4>
                     <ul class="space-y-2.5 text-sm text-ivory-300">
-                        <li><a href="{{ route('atelier') }}" class="hover:text-gold-300 transition">Our Atelier</a></li>
+                        <li><a href="{{ route('atelier') }}" class="hover:text-gold-300 transition">About Us & Atelier</a></li>
+                        <li><a href="{{ route('contact') }}" class="hover:text-gold-300 transition">Contact Us</a></li>
                         <li><a href="{{ route('shop', ['gender' => 'men']) }}" class="hover:text-gold-300 transition">Men’s Edit</a></li>
                         <li><a href="{{ route('shop', ['gender' => 'women']) }}" class="hover:text-gold-300 transition">Women’s Edit</a></li>
-                        <li><a href="{{ route('product.show', 'ultimate-discovery-pack') }}" class="hover:text-gold-300 transition">Discovery Packs</a></li>
                     </ul>
                 </div>
 
-                <div class="lg:col-span-4 space-y-4">
+                <div class="lg:col-span-2 space-y-4">
+                    <h4 class="text-xs tracking-[0.25em] uppercase text-gold-300 font-semibold">Policies</h4>
+                    <ul class="space-y-2.5 text-sm text-ivory-300">
+                        <li><a href="{{ route('policy.privacy') }}" class="hover:text-gold-300 transition">Privacy Policy</a></li>
+                        <li><a href="{{ route('policy.terms') }}" class="hover:text-gold-300 transition">Terms & Conditions</a></li>
+                        <li><a href="{{ route('policy.refund') }}" class="hover:text-gold-300 transition">Cancellation & Refunds</a></li>
+                        <li><a href="{{ route('policy.shipping') }}" class="hover:text-gold-300 transition">Shipping & Delivery</a></li>
+                    </ul>
+                </div>
+
+                <div class="lg:col-span-2 space-y-4">
                     <h4 class="text-xs tracking-[0.25em] uppercase text-gold-300 font-semibold">Private Circle</h4>
-                    <p class="text-sm text-ivory-300/85 leading-relaxed">
-                        Receive private invitations to limited oud harvests, bespoke leather editions, and seasonal trunk shows.
+                    <p class="text-xs text-ivory-300/85 leading-relaxed">
+                        Private invitations to limited oud harvests and leather editions.
                     </p>
-                    <form id="newsletter-form" action="{{ route('newsletter.store') }}" method="POST" class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                    <form id="newsletter-form" action="{{ route('newsletter.store') }}" method="POST" class="flex flex-col gap-2 pt-1">
                         @csrf
                         <input
                             type="email"
                             name="email"
                             required
-                            placeholder="Enter your email address"
-                            class="flex-1 bg-obsidian-950/90 border border-gold-400/25 focus:border-gold-400 focus:outline-none px-4 py-3 text-sm text-ivory-100 placeholder:text-ivory-400/70 rounded"
+                            placeholder="Email address"
+                            class="w-full bg-obsidian-950/90 border border-gold-400/25 focus:border-gold-400 focus:outline-none px-3.5 py-2.5 text-xs text-ivory-100 placeholder:text-ivory-400/70 rounded"
                         >
-                        <button type="submit" class="bg-gold-gradient text-obsidian-950 font-semibold text-xs tracking-[0.2em] uppercase px-6 py-3 rounded transition cursor-pointer">
+                        <button type="submit" class="bg-gold-gradient text-obsidian-950 font-semibold text-[11px] tracking-[0.2em] uppercase px-4 py-2.5 rounded transition cursor-pointer">
                             Join
                         </button>
                     </form>
-                    <p id="newsletter-feedback" class="text-xs text-ivory-400"></p>
+                    <p id="newsletter-feedback" class="text-[11px] text-ivory-400"></p>
                 </div>
             </div>
 
-            <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory-400">
+            <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-ivory-400">
                 <p>© {{ date('Y') }} ADMERAH® Lifestyle House. All rights reserved.</p>
-                <div class="flex items-center gap-6 tracking-wider">
-                    <span>100% Authentic Craft</span>
+                <div class="flex flex-wrap items-center justify-center gap-3 tracking-wider text-[11px]">
+                    <span class="px-2.5 py-1 rounded border border-gold-400/20 text-gold-300">Secured by Razorpay</span>
+                    <span>UPI</span>
                     <span>•</span>
-                    <span>Encrypted Checkout</span>
+                    <span>Visa</span>
                     <span>•</span>
-                    <span>Worldwide Shipping</span>
+                    <span>Mastercard</span>
+                    <span>•</span>
+                    <span>RuPay</span>
+                    <span>•</span>
+                    <span>NetBanking</span>
                 </div>
             </div>
         </div>
@@ -221,9 +239,9 @@
                 <span id="bag-subtotal" class="font-serif text-2xl text-gold-300">₹0</span>
             </div>
             <p class="text-[11px] text-ivory-400">Taxes & luxury gift wrapping included at checkout.</p>
-            <button type="button" data-checkout-btn class="w-full bg-gold-gradient text-obsidian-950 font-semibold text-xs tracking-[0.22em] uppercase py-3.5 rounded transition cursor-pointer">
-                Proceed to Concierge Checkout
-            </button>
+            <a href="{{ route('checkout') }}" class="block text-center w-full bg-gold-gradient text-obsidian-950 font-semibold text-xs tracking-[0.22em] uppercase py-3.5 rounded transition cursor-pointer">
+                Proceed to Secure Checkout
+            </a>
         </div>
     </aside>
 
