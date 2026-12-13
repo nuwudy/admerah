@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AdminProductController;
 use App\Http\Controllers\StoreController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,13 +25,26 @@ Route::get('/shipping-policy', [StoreController::class, 'shippingPolicy'])->name
 
 Route::post('/newsletter', [StoreController::class, 'newsletter'])->name('newsletter.store');
 
-// Admin Authentication & Dashboard
+// Admin Authentication & Dedicated E-Commerce Dashboard
 Route::get('/login', fn () => redirect()->route('admin.login'))->name('login');
 Route::get('/admin/login', [AdminController::class, 'showLogin'])->name('admin.login');
 Route::post('/admin/login', [AdminController::class, 'login'])->name('admin.login.submit');
 
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+
+    // Product Management (Upload, Edit, Delete)
+    Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
+    Route::get('/products/create', [AdminProductController::class, 'create'])->name('products.create');
+    Route::post('/products', [AdminProductController::class, 'store'])->name('products.store');
+    Route::get('/products/{product}/edit', [AdminProductController::class, 'edit'])->name('products.edit');
+    Route::put('/products/{product}', [AdminProductController::class, 'update'])->name('products.update');
+    Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
+
+    // Orders & Inquiries
+    Route::get('/orders', [AdminController::class, 'orders'])->name('orders.index');
     Route::patch('/orders/{order}', [AdminController::class, 'updateOrderStatus'])->name('orders.update');
+    Route::get('/inquiries', [AdminController::class, 'inquiries'])->name('inquiries.index');
+
     Route::post('/logout', [AdminController::class, 'logout'])->name('logout');
 });

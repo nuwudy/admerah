@@ -1,7 +1,10 @@
 <?php
 
+use App\Models\Product;
 use Database\Seeders\AdminUserSeeder;
+use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 
 uses(RefreshDatabase::class);
 
@@ -73,7 +76,71 @@ test('admin login and dashboard work with seeded credentials', function () {
         'password' => 'Amter224',
     ])->assertRedirect('/admin');
 
-    $this->get('/admin')->assertStatus(200)->assertSee('Admin Dashboard')->assertSee('admerahcare@gmail.com');
+    $this->get('/admin')->assertStatus(200)->assertSee('Commerce Overview')->assertSee('admerahcare@gmail.com');
+    $this->get('/admin/products')->assertStatus(200)->assertSee('Product Catalog');
+    $this->get('/admin/products/create')->assertStatus(200)->assertSee('Upload New Product');
+    $this->get('/admin/orders')->assertStatus(200)->assertSee('Orders Management');
+    $this->get('/admin/inquiries')->assertStatus(200)->assertSee('Concierge Inquiries');
+});
+
+test('admin can upload, edit, and delete products that appear on the storefront', function () {
+    $this->seed(AdminUserSeeder::class);
+    $this->seed(ProductSeeder::class);
+
+    $this->post('/admin/login', [
+        'email' => 'admerahcare@gmail.com',
+        'password' => 'Amter224',
+    ])->assertRedirect('/admin');
+
+    $image = UploadedFile::fake()->image('kashmiri-saffron.jpg', 600, 600);
+
+    $this->post('/admin/products', [
+        'name' => 'Kashmiri Saffron Reserve',
+        'subtitle' => '12ml Pure Concentrated Attar',
+        'category' => 'fragrances',
+        'gender' => 'unisex',
+        'price' => 1850,
+        'compare_price' => 2200,
+        'stock' => 15,
+        'badge' => 'Limited Edition',
+        'short_description' => 'Hand-blended Kashmiri saffron and aged oud.',
+        'variants_text' => '6ml, 12ml',
+        'notes_top' => 'Saffron, Cardamom',
+        'notes_heart' => 'Aged Oud',
+        'notes_base' => 'Sandalwood, Amber',
+        'details_text' => "Volume: 12ml\nConcentration: Pure Oil",
+        'is_active' => '1',
+        'featured' => '1',
+        'image_file' => $image,
+    ])->assertRedirect('/admin/products');
+
+    $product = Product::where('slug', 'kashmiri-saffron-reserve')->firstOrFail();
+
+    // Appears immediately on storefront collections & product page
+    $this->get('/collections')->assertStatus(200)->assertSee('Kashmiri Saffron Reserve');
+    $this->get('/product/' . $product->slug)->assertStatus(200)->assertSee('1,850')->assertSee('Saffron, Cardamom');
+
+    // Edit product
+    $this->put('/admin/products/' . $product->id, [
+        'name' => 'Kashmiri Saffron Reserve Gold',
+        'subtitle' => '12ml Pure Concentrated Attar',
+        'category' => 'fragrances',
+        'gender' => 'unisex',
+        'price' => 1950,
+        'stock' => 20,
+        'short_description' => 'Updated description.',
+        'is_active' => '1',
+    ])->assertRedirect('/admin/products');
+
+    $this->assertDatabaseHas('products', ['id' => $product->id, 'price' => 1950]);
+
+    // Delete product and clean up test uploaded file
+    $uploadedFile = public_path(ltrim($product->image, '/'));
+    $this->delete('/admin/products/' . $product->id)->assertRedirect('/admin/products');
+    $this->assertDatabaseMissing('products', ['id' => $product->id]);
+    if (file_exists($uploadedFile)) {
+        @unlink($uploadedFile);
+    }
 });
 
 test('newsletter subscription accepts valid email', function () {

@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\Product;
+use Illuminate\Support\Facades\Schema;
+
 class AdmerahCatalog
 {
     public static function categories(): array
@@ -43,6 +46,22 @@ class AdmerahCatalog
     }
 
     public static function products(): array
+    {
+        try {
+            if (Schema::hasTable('products')) {
+                $dbProducts = Product::where('is_active', true)->latest('id')->get();
+                if ($dbProducts->isNotEmpty()) {
+                    return $dbProducts->map(fn (Product $p) => $p->toCatalogArray())->all();
+                }
+            }
+        } catch (\Throwable) {
+            // Fallback to default catalog if DB is unavailable
+        }
+
+        return self::defaultProducts();
+    }
+
+    public static function defaultProducts(): array
     {
         return [
             [
