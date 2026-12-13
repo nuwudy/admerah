@@ -35,7 +35,7 @@
             <div class="space-y-3">
                 <h2 class="font-serif text-2xl text-gold-300">1. Order Cancellation</h2>
                 <p>
-                    You may cancel your order within <strong>24 hours of placing it</strong> or at any time <strong>before the order is dispatched</strong> from our atelier. To cancel, email us at <a href="mailto:care@admerah.com" class="text-gold-300 underline">care@admerah.com</a> or call our support line with your Order Reference ID. Once dispatched, orders cannot be cancelled and will fall under our Return Policy.
+                    You may cancel your order within <strong>24 hours of placing it</strong> or at any time <strong>before the order is dispatched</strong> from our atelier. To cancel, email us at <a href="mailto:admerahcare@gmail.com" class="text-gold-300 underline">admerahcare@gmail.com</a> or call our support line with your Order Reference ID. Once dispatched, orders cannot be cancelled and will fall under our Return Policy.
                 </p>
             </div>
 
@@ -63,7 +63,7 @@
             <div class="space-y-3">
                 <h2 class="font-serif text-2xl text-gold-300">4. How to Request a Cancellation or Return</h2>
                 <p>
-                    Contact our concierge team at <a href="mailto:care@admerah.com" class="text-gold-300 underline">care@admerah.com</a> or via our <a href="{{ route('contact') }}" class="text-gold-300 underline">Contact Us</a> page with your Order ID, registered email, and reason for request.
+                    Contact our concierge team at <a href="mailto:admerahcare@gmail.com" class="text-gold-300 underline">admerahcare@gmail.com</a> or via our <a href="{{ route('contact') }}" class="text-gold-300 underline">Contact Us</a> page with your Order ID, registered email, and reason for request.
                 </p>
             </div>
         </div>

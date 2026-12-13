@@ -37,7 +37,7 @@
                             <div class="border-l border-gold-400/35 pl-4">
                                 <p class="text-[11px] tracking-[0.2em] uppercase text-ivory-400">Customer Support Email</p>
                                 <p class="mt-1">
-                                    <a href="mailto:care@admerah.com" class="text-gold-300 hover:text-gold-200">care@admerah.com</a>
+                                    <a href="mailto:admerahcare@gmail.com" class="text-gold-300 hover:text-gold-200">admerahcare@gmail.com</a>
                                 </p>
                             </div>
 

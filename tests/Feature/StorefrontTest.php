@@ -1,5 +1,10 @@
 <?php
 
+use Database\Seeders\AdminUserSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
 test('admerah storefront pages render successfully', function () {
     $this->get('/')->assertStatus(200)->assertSee('ADMERAH');
     $this->get('/collections')->assertStatus(200)->assertSee('All Collections');
@@ -17,30 +22,58 @@ test('razorpay compliance and checkout pages render successfully', function () {
     $this->get('/terms-and-conditions')->assertStatus(200)->assertSee('Terms')->assertSee('Indian Rupees');
     $this->get('/refund-policy')->assertStatus(200)->assertSee('5–7 Business Days');
     $this->get('/shipping-policy')->assertStatus(200)->assertSee('3–7 Business Days');
-    $this->get('/contact')->assertStatus(200)->assertSee('Contact Us')->assertSee('care@admerah.com')->assertSee('94952 49224')->assertSee('Memon Mohalla');
+    $this->get('/contact')->assertStatus(200)->assertSee('Contact Us')->assertSee('admerahcare@gmail.com')->assertSee('94952 49224')->assertSee('Memon Mohalla');
     $this->get('/checkout')->assertStatus(200)->assertSee('Complete Your Order')->assertSee('Razorpay');
 });
 
-test('contact form and checkout submission work cleanly', function () {
+test('contact form and checkout submission persist to database', function () {
     $this->post('/contact', [
         'name' => 'Aarav Sharma',
         'email' => 'aarav@example.com',
-        'phone' => '+919876543210',
+        'phone' => '+919495249224',
         'subject' => 'Order Inquiry',
         'message' => 'Hello, I have a question about the Ultimate Discovery Pack.',
     ])->assertRedirect()->assertSessionHas('contact_success');
 
+    $this->assertDatabaseHas('contact_inquiries', [
+        'email' => 'aarav@example.com',
+        'subject' => 'Order Inquiry',
+    ]);
+
     $this->postJson('/checkout', [
         'full_name' => 'Aarav Sharma',
         'email' => 'aarav@example.com',
-        'phone' => '+919876543210',
-        'address' => '12 MG Road',
-        'city' => 'Bengaluru',
-        'state' => 'Karnataka',
-        'pincode' => '560001',
+        'phone' => '+919495249224',
+        'address' => 'Memon Mohalla',
+        'city' => 'Kochi',
+        'state' => 'Kerala',
+        'pincode' => '682002',
         'payment_method' => 'razorpay',
         'accept_policies' => '1',
+        'subtotal' => 786,
+        'shipping' => 99,
+        'total' => 885,
     ])->assertStatus(200)->assertJson(['status' => 'confirmed']);
+
+    $this->assertDatabaseHas('orders', [
+        'email' => 'aarav@example.com',
+        'city' => 'Kochi',
+        'total' => 885,
+    ]);
+});
+
+test('admin login and dashboard work with seeded credentials', function () {
+    $this->seed(AdminUserSeeder::class);
+
+    $this->get('/admin')->assertRedirect('/login');
+    $this->get('/admin/login')->assertStatus(200)->assertSee('Admin Portal');
+
+    $this->post('/admin/login', [
+        'email' => 'admerahcare@gmail.com',
+        'password' => 'Amter224',
+    ])->assertRedirect('/admin');
+
+    $this->get('/admin')->assertStatus(200)->assertSee('Admin Dashboard')->assertSee('admerahcare@gmail.com');
 });
 
 test('newsletter subscription accepts valid email', function () {

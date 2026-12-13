@@ -129,7 +129,7 @@
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-xs tracking-[0.14em] text-gold-300/90">
                         <span>admerah.com</span>
                         <span class="text-gold-400/40">•</span>
-                        <a href="mailto:care@admerah.com" class="hover:text-gold-200 transition">care@admerah.com</a>
+                        <a href="mailto:admerahcare@gmail.com" class="hover:text-gold-200 transition">admerahcare@gmail.com</a>
                         <span class="text-gold-400/40">•</span>
                         <a href="tel:+919495249224" class="hover:text-gold-200 transition">+91 94952 49224</a>
                     </div>
@@ -153,6 +153,7 @@
                         <li><a href="{{ route('contact') }}" class="hover:text-gold-300 transition">Contact Us</a></li>
                         <li><a href="{{ route('shop', ['gender' => 'men']) }}" class="hover:text-gold-300 transition">Men’s Edit</a></li>
                         <li><a href="{{ route('shop', ['gender' => 'women']) }}" class="hover:text-gold-300 transition">Women’s Edit</a></li>
+                        <li><a href="{{ route('admin.login') }}" class="hover:text-gold-300 transition text-ivory-400">Admin Portal</a></li>
                     </ul>
                 </div>
 

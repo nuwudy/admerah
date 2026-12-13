@@ -68,7 +68,7 @@
                 <div class="p-6 rounded-xl bg-obsidian-900 border border-gold-400/20 space-y-1.5 text-sm text-ivory-300">
                     <p><strong class="text-gold-300">Brand / Merchant:</strong> ADMERAH® Lifestyle House</p>
                     <p><strong class="text-gold-300">Address:</strong> Memon Mohalla, Kochi, Kerala, India</p>
-                    <p><strong class="text-gold-300">Email:</strong> care@admerah.com</p>
+                    <p><strong class="text-gold-300">Email:</strong> admerahcare@gmail.com</p>
                     <p><strong class="text-gold-300">Phone:</strong> +91 94952 49224 (Mon–Sat, 10:00 AM – 7:00 PM IST)</p>
                     <p><strong class="text-gold-300">Website:</strong> https://admerah.com</p>
                 </div>

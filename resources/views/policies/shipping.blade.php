@@ -58,7 +58,7 @@
             <div class="space-y-3">
                 <h2 class="font-serif text-2xl text-gold-300">4. Order Tracking & Delivery Support</h2>
                 <p>
-                    Once your order is dispatched, a tracking number and live courier link will be emailed and sent via SMS/WhatsApp to your registered contact details. If your package is delayed beyond 7 business days or arrives damaged, please reach out immediately at <a href="mailto:care@admerah.com" class="text-gold-300 underline">care@admerah.com</a> or visit our <a href="{{ route('contact') }}" class="text-gold-300 underline">Contact Us</a> page.
+                    Once your order is dispatched, a tracking number and live courier link will be emailed and sent via SMS/WhatsApp to your registered contact details. If your package is delayed beyond 7 business days or arrives damaged, please reach out immediately at <a href="mailto:admerahcare@gmail.com" class="text-gold-300 underline">admerahcare@gmail.com</a> or visit our <a href="{{ route('contact') }}" class="text-gold-300 underline">Contact Us</a> page.
                 </p>
             </div>
         </div>

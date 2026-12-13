@@ -34,7 +34,7 @@
                 <h2 class="font-serif text-4xl text-ivory-100">Thank You for Choosing ADMERAH®</h2>
                 <p id="checkout-confirmed-message" class="text-sm text-ivory-300 leading-relaxed"></p>
                 <p class="text-xs text-ivory-400">
-                    Dispatch within 1–2 business days · Delivery in 3–7 business days · Support: <a href="mailto:care@admerah.com" class="text-gold-300 underline">care@admerah.com</a>
+                    Dispatch within 1–2 business days · Delivery in 3–7 business days · Support: <a href="mailto:admerahcare@gmail.com" class="text-gold-300 underline">admerahcare@gmail.com</a>
                 </p>
                 <a href="{{ route('shop') }}" class="inline-block bg-gold-gradient text-obsidian-950 font-semibold text-xs tracking-[0.22em] uppercase px-8 py-3.5 rounded">
                     Continue Exploring
@@ -46,6 +46,10 @@
                 {{-- Left: Shipping & Payment Form --}}
                 <form id="checkout-form" action="{{ route('checkout.store') }}" method="POST" class="lg:col-span-7 space-y-8">
                     @csrf
+                    <input type="hidden" name="items_json" id="checkout-items-json" value="[]">
+                    <input type="hidden" name="subtotal" id="checkout-subtotal-input" value="0">
+                    <input type="hidden" name="shipping" id="checkout-shipping-input" value="0">
+                    <input type="hidden" name="total" id="checkout-total-input" value="0">
 
                     <div class="p-6 sm:p-8 rounded-xl bg-obsidian-900 border border-gold-400/20 space-y-5">
                         <h2 class="font-serif text-2xl text-gold-300">1. Contact & Shipping Address</h2>
@@ -195,6 +199,10 @@
             document.getElementById('checkout-subtotal').textContent = formatINR(subtotal);
             document.getElementById('checkout-shipping').textContent = shipping === 0 ? 'Complimentary (₹0)' : formatINR(shipping);
             document.getElementById('checkout-total').textContent = formatINR(total);
+            document.getElementById('checkout-items-json').value = JSON.stringify(items);
+            document.getElementById('checkout-subtotal-input').value = subtotal;
+            document.getElementById('checkout-shipping-input').value = shipping;
+            document.getElementById('checkout-total-input').value = total;
 
             list.innerHTML = items.map((item) => `
                 <div class="py-3.5 flex gap-3.5 items-center">

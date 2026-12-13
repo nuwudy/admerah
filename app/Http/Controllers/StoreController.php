@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ContactInquiry;
+use App\Models\Order;
 use App\Services\AdmerahCatalog;
 use Illuminate\Http\Request;
 
@@ -92,6 +94,33 @@ class StoreController extends Controller
 
         $orderRef = 'ADM-' . strtoupper(substr(md5($validated['email'] . microtime()), 0, 8));
 
+        $itemsRaw = $request->input('items_json');
+        $items = is_string($itemsRaw) ? json_decode($itemsRaw, true) : [];
+        if (! is_array($items)) {
+            $items = [];
+        }
+
+        $subtotal = (int) $request->input('subtotal', 0);
+        $shipping = (int) $request->input('shipping', 0);
+        $total = (int) $request->input('total', $subtotal + $shipping);
+
+        Order::create([
+            'order_reference' => $orderRef,
+            'full_name' => $validated['full_name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'address' => $validated['address'],
+            'city' => $validated['city'],
+            'state' => $validated['state'],
+            'pincode' => $validated['pincode'],
+            'payment_method' => $validated['payment_method'],
+            'status' => 'pending',
+            'subtotal' => $subtotal,
+            'shipping' => $shipping,
+            'total' => $total,
+            'items' => $items,
+        ]);
+
         return response()->json([
             'status' => 'confirmed',
             'order_reference' => $orderRef,
@@ -113,6 +142,8 @@ class StoreController extends Controller
             'subject' => ['required', 'string', 'max:150'],
             'message' => ['required', 'string', 'max:2000'],
         ]);
+
+        ContactInquiry::create($validated);
 
         return back()->with('contact_success', "Thank you, {$validated['name']}. Your inquiry has been received — our concierge team will respond within 24 business hours.");
     }
