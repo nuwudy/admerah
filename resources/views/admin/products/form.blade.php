@@ -4,6 +4,33 @@
 @section('page_title', $isEdit ? 'Edit Product' : 'Upload New Product')
 
 @section('content')
+    <style>
+        .adm-product-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 360px;
+            gap: 2rem;
+            align-items: start;
+            width: 100%;
+        }
+        @media (max-width: 1024px) {
+            .adm-product-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+        .adm-photo-preview {
+            width: 100%;
+            height: 280px;
+            position: relative;
+            overflow: hidden;
+        }
+        .adm-photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    </style>
+
     <div class="flex flex-wrap items-center justify-between gap-3">
         <a href="{{ route('admin.products.index') }}" class="inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase text-gold-300 hover:text-gold-200 transition">
             <span>←</span>
@@ -16,7 +43,7 @@
         action="{{ $isEdit ? route('admin.products.update', $product) : route('admin.products.store') }}"
         method="POST"
         enctype="multipart/form-data"
-        class="flex flex-col lg:flex-row gap-8 items-start w-full"
+        class="adm-product-grid"
     >
         @csrf
         @if ($isEdit)
@@ -24,7 +51,7 @@
         @endif
 
         {{-- Left Column: Product Details --}}
-        <div class="flex-1 w-full min-w-0 space-y-6">
+        <div class="min-w-0 space-y-6">
             {{-- Card 1: Basics --}}
             <div class="p-6 sm:p-7 rounded-xl bg-obsidian-900 border border-gold-400/20 space-y-5">
                 <div>
@@ -183,7 +210,7 @@
         </div>
 
         {{-- Right Column: Image Upload & Publish --}}
-        <div class="w-full lg:w-96 shrink-0 space-y-6 lg:sticky lg:top-24">
+        <div class="min-w-0 space-y-6">
             <div class="p-6 rounded-xl bg-obsidian-900 border border-gold-400/25 space-y-5">
                 <div>
                     <h2 class="font-serif text-2xl text-gold-300">Product Photos</h2>
@@ -191,12 +218,12 @@
                 </div>
 
                 {{-- Clickable Upload Preview Box --}}
-                <label for="main-image-input" class="block relative aspect-square rounded-xl overflow-hidden border-2 border-dashed border-gold-400/35 hover:border-gold-400 bg-obsidian-950 cursor-pointer group transition">
+                <label for="main-image-input" class="adm-photo-preview block rounded-xl border-2 border-dashed border-gold-400/35 hover:border-gold-400 bg-obsidian-950 cursor-pointer group transition">
                     <img
                         id="product-image-preview"
                         src="{{ $product->image ?: '/images/signature-perfume.jpg' }}"
                         alt="Product preview"
-                        class="w-full h-full object-cover group-hover:opacity-75 transition"
+                        class="group-hover:opacity-75 transition"
                     >
                     <div class="absolute inset-x-4 bottom-4 bg-obsidian-950/85 backdrop-blur-sm border border-gold-400/35 rounded-lg py-2.5 px-4 text-center">
                         <p class="text-xs font-medium text-gold-200">Click to Upload Main Photo {{ $isEdit ? '' : '*' }}</p>
