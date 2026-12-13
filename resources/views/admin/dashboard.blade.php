@@ -45,9 +45,9 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {{-- Recent Products --}}
-        <div class="lg:col-span-6 rounded-xl bg-obsidian-900 border border-gold-400/20 overflow-hidden">
+        <div class="rounded-xl bg-obsidian-900 border border-gold-400/20 overflow-hidden">
             <div class="px-6 py-4 border-b border-gold-400/15 flex items-center justify-between">
                 <h2 class="font-serif text-2xl text-gold-300">Latest Products</h2>
                 <a href="{{ route('admin.products.index') }}" class="text-xs uppercase tracking-wider text-gold-300 hover:underline">Manage All →</a>
@@ -72,7 +72,7 @@
         </div>
 
         {{-- Recent Orders --}}
-        <div class="lg:col-span-6 rounded-xl bg-obsidian-900 border border-gold-400/20 overflow-hidden">
+        <div class="rounded-xl bg-obsidian-900 border border-gold-400/20 overflow-hidden">
             <div class="px-6 py-4 border-b border-gold-400/15 flex items-center justify-between">
                 <h2 class="font-serif text-2xl text-gold-300">Recent Orders</h2>
                 <a href="{{ route('admin.orders.index') }}" class="text-xs uppercase tracking-wider text-gold-300 hover:underline">View All →</a>

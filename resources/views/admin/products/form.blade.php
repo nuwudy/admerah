@@ -16,15 +16,15 @@
         action="{{ $isEdit ? route('admin.products.update', $product) : route('admin.products.store') }}"
         method="POST"
         enctype="multipart/form-data"
-        class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+        class="flex flex-col lg:flex-row gap-8 items-start w-full"
     >
         @csrf
         @if ($isEdit)
             @method('PUT')
         @endif
 
-        {{-- Left Column (7/12): Product Details --}}
-        <div class="lg:col-span-7 min-w-0 space-y-6">
+        {{-- Left Column: Product Details --}}
+        <div class="flex-1 w-full min-w-0 space-y-6">
             {{-- Card 1: Basics --}}
             <div class="p-6 sm:p-7 rounded-xl bg-obsidian-900 border border-gold-400/20 space-y-5">
                 <div>
@@ -182,8 +182,8 @@
             </details>
         </div>
 
-        {{-- Right Column (5/12): Image Upload & Publish --}}
-        <div class="lg:col-span-5 min-w-0 space-y-6 lg:sticky lg:top-24">
+        {{-- Right Column: Image Upload & Publish --}}
+        <div class="w-full lg:w-96 shrink-0 space-y-6 lg:sticky lg:top-24">
             <div class="p-6 rounded-xl bg-obsidian-900 border border-gold-400/25 space-y-5">
                 <div>
                     <h2 class="font-serif text-2xl text-gold-300">Product Photos</h2>
