@@ -39,6 +39,7 @@ class StoreController extends Controller
 
         return view('shop', [
             'products' => $products,
+            'allProducts' => AdmerahCatalog::products(),
             'categories' => AdmerahCatalog::categories(),
             'activeCategory' => $category,
             'activeGender' => $gender,

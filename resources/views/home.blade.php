@@ -3,432 +3,264 @@
 @section('title', 'ADMERAH® — Luxury Perfumes, Fine Leather & Tailored Apparel')
 
 @section('content')
-    <style>
-        /* Bulletproof 70/30 Desktop Split + Mobile Bottom Dock */
-        .admerah-split-shell {
-            display: grid;
-            grid-template-columns: minmax(0, 7fr) minmax(330px, 3fr);
-            min-height: calc(100vh - 116px);
-            align-items: start;
-        }
-        .admerah-basket-column {
-            position: sticky;
-            top: 80px;
-            height: calc(100vh - 80px);
-            display: flex;
-            flex-direction: column;
-            border-left: 1px solid rgba(212, 175, 55, 0.22);
-            background: linear-gradient(180deg, #0e0c0a 0%, #080706 100%);
-        }
-        .admerah-mobile-dock {
-            display: none;
-        }
-        @media (max-width: 1023px) {
-            .admerah-split-shell {
-                grid-template-columns: minmax(0, 1fr);
-                padding-bottom: 92px;
-            }
-            .admerah-basket-column {
-                display: none;
-            }
-            .admerah-mobile-dock {
-                display: block;
-                position: fixed;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                z-index: 38;
-                background: rgba(14, 12, 10, 0.96);
-                backdrop-filter: blur(18px);
-                -webkit-backdrop-filter: blur(18px);
-                border-top: 1px solid rgba(212, 175, 55, 0.35);
-                box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.75);
-            }
-        }
+    {{-- 1. Cinematic Obsidian & Gold Hero --}}
+    <section class="relative min-h-[88vh] flex items-center overflow-hidden bg-obsidian-950">
+        <div class="absolute inset-0">
+            <img
+                src="/images/hero-campaign.jpg"
+                alt="ADMERAH Luxury Perfumes, Leather Goods & Apparel"
+                class="w-full h-full object-cover object-center opacity-60 scale-[1.01]"
+            >
+            <div class="absolute inset-0 bg-gradient-to-r from-obsidian-950 via-obsidian-950/80 to-obsidian-950/25"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-transparent to-obsidian-950/40"></div>
+        </div>
 
-        /* Swipe-to-Basket Card Mechanics */
-        .swipe-card-wrap {
-            position: relative;
-            overflow: hidden;
-            border-radius: 1rem;
-        }
-        .swipe-reveal-bg {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, rgba(212, 175, 55, 0.28) 0%, rgba(184, 142, 47, 0.08) 70%, transparent 100%);
-            border: 1px dashed rgba(212, 175, 55, 0.55);
-            border-radius: 1rem;
-            display: flex;
-            align-items: center;
-            padding-left: 1.5rem;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.2s ease;
-        }
-        .swipe-card-wrap.is-swiping .swipe-reveal-bg {
-            opacity: 1;
-        }
-        .swipe-card-inner {
-            position: relative;
-            z-index: 2;
-            touch-action: pan-y;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
-            will-change: transform;
-        }
-        .swipe-card-wrap.is-swiping .swipe-card-inner {
-            transition: none;
-        }
-        .basket-pulse {
-            animation: goldBasketPulse 0.55s ease;
-        }
-        @keyframes goldBasketPulse {
-            0% { box-shadow: inset 0 0 0 0 rgba(212, 175, 55, 0); }
-            40% { box-shadow: inset 0 0 36px rgba(212, 175, 55, 0.38); }
-            100% { box-shadow: inset 0 0 0 0 rgba(212, 175, 55, 0); }
-        }
-    </style>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32 w-full">
+            <div class="max-w-2xl space-y-7">
+                <div class="inline-flex items-center gap-3 px-4 py-1.5 rounded-full border border-gold-400/35 bg-obsidian-950/70 backdrop-blur-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>
+                    <span class="text-[11px] tracking-[0.28em] uppercase text-gold-200">For Men & Women · Autumn / Winter Maison</span>
+                </div>
 
-    <div class="admerah-split-shell bg-obsidian-950">
-        {{-- ============================================================
-             LEFT 70%: VERTICAL FACEBOOK/INSTAGRAM-STYLE LUXURY FEED
-             ============================================================ --}}
-        <div class="min-w-0 px-4 sm:px-6 lg:px-10 py-6 sm:py-8 space-y-6">
+                <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-normal leading-[1.06] text-ivory-100">
+                    The Art of <br>
+                    <span class="italic text-gold-gradient">Obsidian & Gold</span> Living.
+                </h1>
 
-            {{-- Compact Editorial Welcome Banner --}}
-            <div class="relative rounded-2xl overflow-hidden border border-gold-400/25 bg-obsidian-900">
-                <img src="/images/hero-campaign.jpg" alt="ADMERAH Luxury Lifestyle" class="absolute inset-0 w-full h-full object-cover opacity-40">
-                <div class="absolute inset-0 bg-gradient-to-r from-obsidian-950 via-obsidian-950/85 to-obsidian-950/30"></div>
-                <div class="relative p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                    <div class="max-w-xl space-y-2.5">
-                        <p class="text-[10px] tracking-[0.3em] uppercase text-gold-300">✦ Swipe Right to Drop into Basket · Men & Women</p>
-                        <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl text-ivory-100 leading-tight">
-                            Obsidian & Gold <span class="italic text-gold-gradient">Lifestyle Feed</span>
-                        </h1>
-                        <p class="text-xs sm:text-sm text-ivory-300 leading-relaxed">
-                            Scroll our latest perfumes, artisanal attars, full-grain leather wallets, bags & apparel. Swipe any creation right — or tap <strong>Add</strong> — to drop it straight into your basket.
-                        </p>
+                <p class="text-base sm:text-lg text-ivory-200/85 leading-relaxed max-w-xl font-light">
+                    From rare alcohol-free attars and haute parfumerie to hand-stitched full-grain leather wallets, architectural bags, and sculpted cashmere apparel — ADMERAH® defines modern heritage luxury.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4 pt-2">
+                    <a href="{{ route('shop') }}" class="bg-gold-gradient text-obsidian-950 font-semibold text-xs tracking-[0.24em] uppercase px-8 py-4 rounded transition shadow-2xl">
+                        Explore All Collections
+                    </a>
+                    <a href="{{ route('product.show', 'ultimate-discovery-pack') }}" class="border border-gold-400/50 hover:border-gold-300 bg-obsidian-950/60 hover:bg-gold-400/10 text-gold-200 text-xs tracking-[0.22em] uppercase px-7 py-4 rounded transition">
+                        Discovery Pack · ₹786
+                    </a>
+                </div>
+
+                <div class="pt-8 grid grid-cols-3 gap-6 max-w-lg border-t border-gold-400/20">
+                    <div>
+                        <p class="font-serif text-2xl text-gold-300">100%</p>
+                        <p class="text-[11px] tracking-wider uppercase text-ivory-400 mt-0.5">Pure Attar & Full-Grain</p>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0 text-[11px] text-gold-200 bg-obsidian-950/75 border border-gold-400/30 px-3.5 py-2 rounded-full">
-                        <span>→</span>
-                        <span class="tracking-wider uppercase">Swipe Right to Add</span>
+                    <div>
+                        <p class="font-serif text-2xl text-gold-300">Men & Women</p>
+                        <p class="text-[11px] tracking-wider uppercase text-ivory-400 mt-0.5">Tailored Editions</p>
+                    </div>
+                    <div>
+                        <p class="font-serif text-2xl text-gold-300">Bespoke</p>
+                        <p class="text-[11px] tracking-wider uppercase text-ivory-400 mt-0.5">Gold Crest Packaging</p>
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
 
-            {{-- Sticky Feed Filter Bar (Categories + Gender + Quick Search) --}}
-            <div class="sticky top-20 z-20 -mx-2 px-2 py-3 bg-obsidian-950/92 backdrop-blur-md border-b border-gold-400/15 space-y-2.5">
-                <div class="flex flex-wrap items-center justify-between gap-2.5">
-                    {{-- Category Pills --}}
-                    <div class="flex items-center gap-2 overflow-x-auto pb-0.5" id="feed-category-pills">
-                        <button type="button" data-feed-cat="all" class="feed-cat-btn px-3.5 py-1.5 rounded-full text-[11px] tracking-[0.16em] uppercase border transition cursor-pointer shrink-0 bg-gold-gradient text-obsidian-950 border-gold-400 font-semibold">All ({{ count($allProducts) }})</button>
-                        <button type="button" data-feed-cat="fragrances" class="feed-cat-btn px-3.5 py-1.5 rounded-full text-[11px] tracking-[0.16em] uppercase border transition cursor-pointer shrink-0 border-gold-400/25 text-ivory-300 hover:border-gold-400 hover:text-gold-200">Perfumes & Attars</button>
-                        <button type="button" data-feed-cat="wallets" class="feed-cat-btn px-3.5 py-1.5 rounded-full text-[11px] tracking-[0.16em] uppercase border transition cursor-pointer shrink-0 border-gold-400/25 text-ivory-300 hover:border-gold-400 hover:text-gold-200">Wallets</button>
-                        <button type="button" data-feed-cat="bags" class="feed-cat-btn px-3.5 py-1.5 rounded-full text-[11px] tracking-[0.16em] uppercase border transition cursor-pointer shrink-0 border-gold-400/25 text-ivory-300 hover:border-gold-400 hover:text-gold-200">Bags</button>
-                        <button type="button" data-feed-cat="apparel" class="feed-cat-btn px-3.5 py-1.5 rounded-full text-[11px] tracking-[0.16em] uppercase border transition cursor-pointer shrink-0 border-gold-400/25 text-ivory-300 hover:border-gold-400 hover:text-gold-200">Apparel</button>
-                    </div>
-
-                    {{-- Gender Switcher --}}
-                    <div class="inline-flex rounded-full border border-gold-400/20 p-0.5 bg-obsidian-900 text-[10px] tracking-[0.16em] uppercase shrink-0" id="feed-gender-pills">
-                        <button type="button" data-feed-gender="all" class="feed-gender-btn px-3 py-1 rounded-full transition cursor-pointer bg-gold-400/20 text-gold-200">All</button>
-                        <button type="button" data-feed-gender="men" class="feed-gender-btn px-3 py-1 rounded-full transition cursor-pointer text-ivory-400 hover:text-ivory-100">Men</button>
-                        <button type="button" data-feed-gender="women" class="feed-gender-btn px-3 py-1 rounded-full transition cursor-pointer text-ivory-400 hover:text-ivory-100">Women</button>
-                    </div>
+    {{-- 2. Four Pillars of the House --}}
+    <section class="py-24 bg-obsidian-950 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal-fade">
+                <div>
+                    <p class="text-xs tracking-[0.3em] uppercase text-gold-400">The Four Pillars</p>
+                    <h2 class="mt-2 font-serif text-4xl sm:text-5xl text-ivory-100">Curated Worlds of ADMERAH</h2>
                 </div>
+                <p class="text-sm text-ivory-300 max-w-md leading-relaxed">
+                    Every creation is conceived to elevate daily rituals — unified by deep obsidian tones, burnished gold detailing, and uncompromising materials.
+                </p>
             </div>
 
-            {{-- Vertical FB-Style Product Stream --}}
-            <div id="admerah-product-feed" class="max-w-2xl mx-auto space-y-7">
-                @foreach ($allProducts as $product)
-                    @php
-                        $gallery = !empty($product['gallery']) ? $product['gallery'] : [$product['image']];
-                        $defaultVariant = $product['variants'][0] ?? 'Standard';
-                    @endphp
-                    <div
-                        class="swipe-card-wrap"
-                        data-feed-item
-                        data-category="{{ $product['category'] }}"
-                        data-gender="{{ $product['gender'] }}"
-                        data-slug="{{ $product['slug'] }}"
-                        data-name="{{ $product['name'] }}"
-                        data-price="{{ $product['price'] }}"
-                        data-image="{{ $product['image'] }}"
-                        data-category-label="{{ $product['category_label'] }}"
-                        data-variant="{{ $defaultVariant }}"
-                    >
-                        {{-- Golden Reveal Layer Behind Card When Swiping Right --}}
-                        <div class="swipe-reveal-bg">
-                            <div class="space-y-1">
-                                <p class="font-display text-sm tracking-[0.25em] uppercase text-gold-200">Drop into Basket →</p>
-                                <p class="text-xs text-ivory-200">{{ $product['name'] }} · ₹{{ number_format($product['price']) }}</p>
-                            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach ($categories as $cat)
+                    <a href="{{ route('shop', ['category' => $cat['slug']]) }}" class="group relative rounded-lg overflow-hidden border border-gold-400/20 hover:border-gold-400/60 transition-all duration-500 aspect-[3/4] flex items-end reveal-fade">
+                        <img
+                            src="{{ $cat['image'] }}"
+                            alt="{{ $cat['name'] }}"
+                            loading="lazy"
+                            class="absolute inset-0 w-full h-full object-cover group-hover:scale-108 transition-transform duration-700"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/55 to-transparent"></div>
+                        <div class="relative p-6 w-full">
+                            <p class="text-[10px] tracking-[0.25em] uppercase text-gold-300">{{ $cat['tagline'] }}</p>
+                            <h3 class="mt-1.5 font-serif text-2xl text-ivory-100 group-hover:text-gold-200 transition">{{ $cat['name'] }}</h3>
+                            <p class="mt-2 text-xs text-ivory-300/85 line-clamp-2 leading-relaxed">{{ $cat['description'] }}</p>
+                            <span class="inline-flex items-center gap-2 mt-4 text-[11px] tracking-[0.2em] uppercase text-gold-300 group-hover:translate-x-1 transition-transform">
+                                Discover <span>→</span>
+                            </span>
                         </div>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
 
-                        {{-- Foreground Feed Card --}}
-                        <article class="swipe-card-inner card-luxury rounded-2xl overflow-hidden">
-                            {{-- Feed Card Top Header (Social-Style Brand + Category + Gender) --}}
-                            <div class="px-5 py-3.5 flex items-center justify-between border-b border-gold-400/12 bg-obsidian-900/70">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <div class="w-8 h-8 rounded-full bg-gold-400/15 border border-gold-400/40 flex items-center justify-center text-gold-300 font-display text-xs shrink-0">A</div>
-                                    <div class="min-w-0">
-                                        <p class="text-xs font-medium text-ivory-100 truncate">{{ $product['category_label'] }}</p>
-                                        <p class="text-[10px] tracking-[0.18em] uppercase text-ivory-400">ADMERAH® · {{ ucfirst($product['gender']) }}</p>
-                                    </div>
-                                </div>
-                                @if (!empty($product['badge']))
-                                    <span class="bg-gold-400/15 border border-gold-400/40 text-gold-200 text-[10px] tracking-[0.16em] uppercase px-2.5 py-1 rounded-full shrink-0">
-                                        {{ $product['badge'] }}
-                                    </span>
-                                @endif
+    {{-- 3. Signature Fragrance Discovery Showcase (Client's Exact Brand Packs) --}}
+    <section class="py-24 bg-obsidian-900 border-y border-gold-400/15 admerah-wave-bg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16 reveal-fade">
+                <p class="text-xs tracking-[0.32em] uppercase text-gold-400">Fragrance Discovery Collection</p>
+                <h2 class="mt-2.5 font-serif text-4xl sm:text-5xl text-ivory-100">
+                    Find Your <span class="italic text-gold-gradient">Signature Scent</span>
+                </h2>
+                <p class="mt-4 text-sm text-ivory-300 leading-relaxed">
+                    Begin your olfactory journey with our signature alcohol-free attar discovery sets — handcrafted blends presented in collector matte-black & gold foil boxes.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                @foreach ($discoveryPacks as $pack)
+                    <div class="card-luxury rounded-xl overflow-hidden flex flex-col reveal-fade">
+                        <a href="{{ route('product.show', $pack['slug']) }}" class="block relative aspect-[4/3] bg-obsidian-950 overflow-hidden">
+                            <img
+                                src="{{ $pack['image'] }}"
+                                alt="{{ $pack['name'] }}"
+                                class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+                            >
+                            <span class="absolute top-4 left-4 bg-gold-gradient text-obsidian-950 font-bold text-[10px] tracking-[0.18em] uppercase px-3 py-1 rounded-full shadow-lg">
+                                {{ $pack['badge'] }}
+                            </span>
+                        </a>
+                        <div class="p-6 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h3 class="font-serif text-2xl text-ivory-100">{{ $pack['name'] }}</h3>
+                                <p class="text-xs tracking-wider uppercase text-gold-300/90 mt-1">{{ $pack['subtitle'] }}</p>
+                                <p class="text-sm text-ivory-300/85 mt-3 leading-relaxed">{{ $pack['short_description'] }}</p>
                             </div>
-
-                            {{-- Main Product Photo (Click to Open Individual Detail Modal) --}}
-                            <div class="relative bg-obsidian-950 aspect-[4/3] sm:aspect-[16/11] overflow-hidden group">
-                                <img
-                                    src="{{ $product['image'] }}"
-                                    alt="{{ $product['name'] }}"
-                                    data-card-main-img
-                                    data-open-quickview="{{ $product['slug'] }}"
-                                    loading="lazy"
-                                    class="w-full h-full object-cover object-center cursor-pointer group-hover:scale-[1.02] transition-transform duration-500"
-                                >
-
-                                {{-- Floating Quick View Pill --}}
+                            <div class="mt-6 pt-4 border-t border-gold-400/15 flex items-center justify-between gap-4">
+                                <div>
+                                    <span class="font-serif text-2xl text-gold-300 font-semibold">₹{{ number_format($pack['price']) }}</span>
+                                    @if (!empty($pack['compare_price']))
+                                        <span class="text-xs text-ivory-400 line-through ml-1.5">₹{{ number_format($pack['compare_price']) }}</span>
+                                    @endif
+                                </div>
                                 <button
                                     type="button"
-                                    data-open-quickview="{{ $product['slug'] }}"
-                                    class="absolute bottom-3 right-3 bg-obsidian-950/80 hover:bg-obsidian-900 backdrop-blur-md border border-gold-400/35 text-gold-200 text-[10px] tracking-[0.18em] uppercase px-3 py-1.5 rounded-full cursor-pointer transition"
+                                    data-add-to-bag
+                                    data-slug="{{ $pack['slug'] }}"
+                                    data-name="{{ $pack['name'] }}"
+                                    data-price="{{ $pack['price'] }}"
+                                    data-image="{{ $pack['image'] }}"
+                                    data-category="{{ $pack['category_label'] }}"
+                                    data-variant="{{ $pack['variants'][0] ?? 'Standard' }}"
+                                    class="bg-gold-gradient text-obsidian-950 font-semibold text-[11px] tracking-[0.18em] uppercase px-5 py-2.5 rounded cursor-pointer"
                                 >
-                                    Inspect Details ↗
+                                    Add to Bag
                                 </button>
                             </div>
-
-                            {{-- Image Variations Strip (if multiple images exist) --}}
-                            @if (count($gallery) > 1)
-                                <div class="px-5 pt-3 flex items-center gap-2 overflow-x-auto">
-                                    <span class="text-[10px] tracking-[0.18em] uppercase text-ivory-400 mr-1 shrink-0">Views:</span>
-                                    @foreach ($gallery as $gIdx => $gImg)
-                                        <button
-                                            type="button"
-                                            data-card-variation="{{ $gImg }}"
-                                            class="w-11 h-11 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer transition {{ $gIdx === 0 ? 'border-gold-400' : 'border-gold-400/20 opacity-70 hover:opacity-100' }}"
-                                        >
-                                            <img src="{{ $gImg }}" alt="{{ $product['name'] }} variation {{ $gIdx + 1 }}" class="w-full h-full object-cover">
-                                        </button>
-                                    @endforeach
-                                </div>
-                            @endif
-
-                            {{-- Card Body: Title, Price, Variants & Swipe/Add Controls --}}
-                            <div class="p-5 space-y-4">
-                                <div class="flex items-start justify-between gap-4">
-                                    <div class="min-w-0">
-                                        <h2 class="font-serif text-2xl sm:text-3xl text-ivory-100 leading-snug">
-                                            <button type="button" data-open-quickview="{{ $product['slug'] }}" class="text-left hover:text-gold-200 transition cursor-pointer">
-                                                {{ $product['name'] }}
-                                            </button>
-                                        </h2>
-                                        <p class="text-xs text-gold-300/90 mt-0.5">{{ $product['subtitle'] }}</p>
-                                    </div>
-                                    <div class="text-right shrink-0">
-                                        <p class="font-serif text-2xl sm:text-3xl text-gold-300 font-semibold">₹{{ number_format($product['price']) }}</p>
-                                        @if (!empty($product['compare_price']) && $product['compare_price'] > $product['price'])
-                                            <p class="text-xs text-ivory-400 line-through">₹{{ number_format($product['compare_price']) }}</p>
-                                        @endif
-                                    </div>
-                                </div>
-
-                                <p class="text-sm text-ivory-300/90 leading-relaxed">
-                                    {{ $product['short_description'] }}
-                                </p>
-
-                                {{-- Inline Variant Selector Pills --}}
-                                @if (!empty($product['variants']))
-                                    <div class="flex flex-wrap items-center gap-2" data-card-variants>
-                                        @foreach ($product['variants'] as $vIdx => $variant)
-                                            <button
-                                                type="button"
-                                                data-card-variant-btn="{{ $variant }}"
-                                                class="px-3 py-1 rounded-full text-[11px] tracking-wider border transition cursor-pointer {{ $vIdx === 0 ? 'border-gold-400 bg-gold-400/15 text-gold-200' : 'border-gold-400/20 text-ivory-300 hover:border-gold-400/50' }}"
-                                            >
-                                                {{ $variant }}
-                                            </button>
-                                        @endforeach
-                                    </div>
-                                @endif
-
-                                {{-- Action Row: Swipe Hint + View Page + Instant Add to Basket --}}
-                                <div class="pt-3 border-t border-gold-400/15 flex flex-wrap items-center justify-between gap-3">
-                                    <div class="flex items-center gap-3 text-[11px] text-ivory-400">
-                                        <span class="inline-flex items-center gap-1.5 text-gold-300/90">
-                                            <span>⇢</span>
-                                            <span>Swipe right to basket</span>
-                                        </span>
-                                        <span>•</span>
-                                        <a href="{{ route('product.show', $product['slug']) }}" class="hover:text-gold-300 underline underline-offset-4">Full Page</a>
-                                    </div>
-
-                                    <button
-                                        type="button"
-                                        data-feed-add-btn
-                                        class="bg-gold-gradient text-obsidian-950 font-semibold text-xs tracking-[0.2em] uppercase px-5 py-2.5 rounded-lg shadow-lg cursor-pointer"
-                                    >
-                                        + Add to Basket
-                                    </button>
-                                </div>
-                            </div>
-                        </article>
+                        </div>
                     </div>
                 @endforeach
-
-                <div id="feed-empty-state" class="hidden py-16 text-center space-y-3 rounded-2xl bg-obsidian-900 border border-gold-400/20">
-                    <p class="font-serif text-2xl text-ivory-200">No items match this filter</p>
-                    <button type="button" data-feed-cat="all" class="bg-gold-gradient text-obsidian-950 font-semibold text-xs tracking-[0.2em] uppercase px-6 py-2.5 rounded-lg cursor-pointer">
-                        Show All Creations
-                    </button>
-                </div>
             </div>
         </div>
+    </section>
 
-        {{-- ============================================================
-             RIGHT 30% (DESKTOP): PERSISTENT LIVE BASKET PANEL
-             ============================================================ --}}
-        <aside id="live-basket-panel" class="admerah-basket-column">
-            <div class="px-6 py-5 border-b border-gold-400/20 flex items-center justify-between">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h2 class="font-display text-lg tracking-[0.22em] text-gold-gradient">YOUR BASKET</h2>
-                        <span data-bag-count class="min-w-[20px] h-[20px] px-1.5 rounded-full bg-gold-gradient text-obsidian-950 text-[10px] font-bold flex items-center justify-center">0</span>
-                    </div>
-                    <p id="live-basket-shipping" class="text-[11px] text-ivory-400 mt-1">Swipe any product right to drop it here</p>
-                </div>
-                <button type="button" id="live-basket-clear" class="hidden text-[10px] tracking-[0.18em] uppercase text-ivory-400 hover:text-gold-300 cursor-pointer">
-                    Clear
-                </button>
-            </div>
-
-            {{-- Scrollable Basket Items (Small Thumbnail + Name + Price + Qty) --}}
-            <div class="flex-1 overflow-y-auto px-5 py-3">
-                <div id="live-basket-items" class="divide-y divide-gold-400/15"></div>
-
-                <div id="live-basket-empty" class="h-full flex flex-col items-center justify-center text-center py-14 px-4 space-y-4">
-                    <div class="w-16 h-16 rounded-full border border-dashed border-gold-400/40 bg-obsidian-900/80 flex items-center justify-center text-gold-300 text-xl">
-                        →
-                    </div>
-                    <div class="space-y-1.5">
-                        <p class="font-serif text-2xl text-ivory-200">Your Basket is Ready</p>
-                        <p class="text-xs text-ivory-400 leading-relaxed max-w-xs">
-                            Swipe any product card on the left toward this basket, or click <strong>+ Add to Basket</strong>.
+    {{-- 4. Men & Women Dual Editorial Split --}}
+    <section class="py-24 bg-obsidian-950">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                {{-- Men's Edit --}}
+                <div class="relative rounded-xl overflow-hidden border border-gold-400/25 min-h-[460px] flex items-end group reveal-fade">
+                    <img
+                        src="/images/leather-wallet.jpg"
+                        alt="ADMERAH For Men"
+                        class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/65 to-obsidian-950/15"></div>
+                    <div class="relative p-8 sm:p-10 space-y-4">
+                        <span class="text-[11px] tracking-[0.28em] uppercase text-gold-300">The Gentleman’s Edit</span>
+                        <h3 class="font-serif text-4xl text-ivory-100">For Men</h3>
+                        <p class="text-sm text-ivory-200/85 max-w-md leading-relaxed">
+                            Smoked oud extraits, vegetable-tanned executive satchels, RFID Italian calfskin wallets, and double-faced obsidian cashmere overcoats.
                         </p>
+                        <a href="{{ route('shop', ['gender' => 'men']) }}" class="inline-block border border-gold-400/60 hover:bg-gold-gradient hover:text-obsidian-950 text-gold-200 text-xs tracking-[0.22em] uppercase px-7 py-3.5 rounded transition">
+                            Shop Men’s Collection
+                        </a>
                     </div>
                 </div>
-            </div>
 
-            {{-- Basket Sticky Footer & Checkout CTA --}}
-            <div id="live-basket-footer" class="hidden px-6 py-5 border-t border-gold-400/20 bg-obsidian-950/95 space-y-3.5">
-                <div class="space-y-1.5 text-xs">
-                    <div class="flex justify-between text-ivory-300">
-                        <span>Subtotal</span>
-                        <span id="live-basket-subtotal" class="font-medium text-ivory-100">₹0</span>
-                    </div>
-                    <div class="flex justify-between text-ivory-400">
-                        <span>Pan-India Shipping</span>
-                        <span id="live-basket-ship-cost">₹99</span>
-                    </div>
-                </div>
-                <div class="pt-2.5 border-t border-gold-400/15 flex items-baseline justify-between">
-                    <span class="text-xs tracking-[0.2em] uppercase text-ivory-200 font-semibold">Total</span>
-                    <span id="live-basket-total" class="font-serif text-3xl text-gold-300 font-semibold">₹0</span>
-                </div>
-                <a href="{{ route('checkout') }}" class="block text-center w-full bg-gold-gradient text-obsidian-950 font-semibold text-xs tracking-[0.22em] uppercase py-3.5 rounded-lg shadow-xl">
-                    Proceed to Checkout →
-                </a>
-                <p class="text-[10px] text-center text-ivory-400 tracking-wider uppercase">Secured by Razorpay · UPI · Cards · NetBanking</p>
-            </div>
-        </aside>
-    </div>
-
-    {{-- ============================================================
-         MOBILE OPTION A: PERSISTENT BOTTOM LIVE BASKET DOCK
-         ============================================================ --}}
-    <div id="mobile-basket-dock" class="admerah-mobile-dock px-4 py-3">
-        <div class="max-w-xl mx-auto flex items-center justify-between gap-3">
-            <button type="button" data-open-bag class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer">
-                <div id="mobile-dock-thumbs" class="flex items-center -space-x-2 shrink-0">
-                    <div class="w-10 h-10 rounded-lg border border-gold-400/35 bg-obsidian-900 flex items-center justify-center text-gold-300 text-sm">🛍</div>
-                </div>
-                <div class="min-w-0">
-                    <p id="mobile-dock-title" class="text-xs font-semibold tracking-wider uppercase text-gold-200 truncate">Your Basket (0)</p>
-                    <p id="mobile-dock-sub" class="text-[11px] text-ivory-400 truncate">Swipe right on any product to add</p>
-                </div>
-            </button>
-
-            <a id="mobile-dock-cta" href="{{ route('checkout') }}" class="hidden bg-gold-gradient text-obsidian-950 font-semibold text-[11px] tracking-[0.18em] uppercase px-4 py-2.5 rounded-lg shrink-0">
-                Checkout
-            </a>
-            <button id="mobile-dock-open-btn" type="button" data-open-bag class="border border-gold-400/40 text-gold-200 text-[11px] tracking-[0.16em] uppercase px-3.5 py-2 rounded-lg shrink-0 cursor-pointer">
-                View
-            </button>
-        </div>
-    </div>
-
-    {{-- ============================================================
-         INDIVIDUAL PRODUCT QUICK-VIEW MODAL (WITH IMAGE VARIATIONS)
-         ============================================================ --}}
-    <div id="product-quickview-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-        <div class="relative w-full max-w-4xl bg-obsidian-900 border border-gold-400/35 rounded-2xl overflow-hidden shadow-2xl my-auto">
-            <button type="button" id="qv-close" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-obsidian-950/85 border border-gold-400/35 text-ivory-200 hover:text-gold-300 flex items-center justify-center cursor-pointer" aria-label="Close">✕</button>
-
-            <div class="grid grid-cols-1 md:grid-cols-2">
-                {{-- Left: Large Image + Variation Thumbnails --}}
-                <div class="bg-obsidian-950 p-5 flex flex-col justify-between gap-4">
-                    <div class="aspect-square rounded-xl overflow-hidden border border-gold-400/20 bg-obsidian-900">
-                        <img id="qv-main-img" src="" alt="" class="w-full h-full object-cover">
-                    </div>
-                    <div id="qv-thumbs" class="flex items-center gap-2.5 overflow-x-auto pb-1"></div>
-                </div>
-
-                {{-- Right: Product Info, Variants, Olfactory Notes & Add --}}
-                <div class="p-6 sm:p-8 flex flex-col justify-between gap-5 max-h-[85vh] overflow-y-auto">
-                    <div class="space-y-4">
-                        <div>
-                            <p id="qv-category" class="text-[10px] tracking-[0.25em] uppercase text-gold-400"></p>
-                            <h3 id="qv-name" class="mt-1 font-serif text-3xl text-ivory-100 leading-tight"></h3>
-                            <p id="qv-subtitle" class="text-xs text-ivory-400 mt-1"></p>
-                        </div>
-
-                        <div class="flex items-baseline gap-3">
-                            <span id="qv-price" class="font-serif text-3xl text-gold-300 font-semibold"></span>
-                            <span id="qv-compare" class="text-sm text-ivory-400 line-through"></span>
-                        </div>
-
-                        <p id="qv-description" class="text-sm text-ivory-300 leading-relaxed"></p>
-
-                        <div class="space-y-2">
-                            <p class="text-[11px] tracking-[0.2em] uppercase text-gold-300">Select Option</p>
-                            <div id="qv-variants" class="flex flex-wrap gap-2"></div>
-                        </div>
-
-                        <div id="qv-notes-wrap" class="hidden p-4 rounded-xl bg-obsidian-950 border border-gold-400/20 space-y-2">
-                            <p class="text-[10px] tracking-[0.22em] uppercase text-gold-300 font-semibold">Fragrance Notes</p>
-                            <div id="qv-notes" class="space-y-1 text-xs text-ivory-300"></div>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-gold-400/15 space-y-3">
-                        <button type="button" id="qv-add-btn" class="w-full bg-gold-gradient text-obsidian-950 font-semibold text-xs tracking-[0.22em] uppercase py-3.5 rounded-lg shadow-xl cursor-pointer">
-                            Add to Basket
-                        </button>
-                        <a id="qv-full-link" href="#" class="block text-center text-xs tracking-[0.18em] uppercase text-ivory-400 hover:text-gold-300 transition">
-                            Open Full Product Page →
+                {{-- Women's Edit --}}
+                <div class="relative rounded-xl overflow-hidden border border-gold-400/25 min-h-[460px] flex items-end group reveal-fade">
+                    <img
+                        src="/images/luxury-apparel.jpg"
+                        alt="ADMERAH For Women"
+                        class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-obsidian-950 via-obsidian-950/65 to-obsidian-950/15"></div>
+                    <div class="relative p-8 sm:p-10 space-y-4">
+                        <span class="text-[11px] tracking-[0.28em] uppercase text-gold-300">The Couture Edit</span>
+                        <h3 class="font-serif text-4xl text-ivory-100">For Women</h3>
+                        <p class="text-sm text-ivory-200/85 max-w-md leading-relaxed">
+                            Velvet damask rose parfums, structured obsidian calfskin totes, champagne-gold cardholders, and fluid mulberry silk evening tailoring.
+                        </p>
+                        <a href="{{ route('shop', ['gender' => 'women']) }}" class="inline-block border border-gold-400/60 hover:bg-gold-gradient hover:text-obsidian-950 text-gold-200 text-xs tracking-[0.22em] uppercase px-7 py-3.5 rounded transition">
+                            Shop Women’s Collection
                         </a>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
-    {{-- Embed Product Catalog JSON for Instant Quick-View & Variations --}}
-    <script>
-        window.ADMERAH_PRODUCTS = @json($allProducts);
-    </script>
+    {{-- 5. Featured Creations Grid --}}
+    <section class="py-24 bg-obsidian-900/60 border-t border-gold-400/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 reveal-fade">
+                <div>
+                    <p class="text-xs tracking-[0.3em] uppercase text-gold-400">Signature Creations</p>
+                    <h2 class="mt-2 font-serif text-4xl sm:text-5xl text-ivory-100">Curated Bestsellers</h2>
+                </div>
+                <a href="{{ route('shop') }}" class="text-xs tracking-[0.22em] uppercase text-gold-300 hover:text-gold-200 border-b border-gold-400/40 pb-1 self-start sm:self-auto">
+                    View Full Catalog ({{ count($allProducts) }}) →
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach (array_slice($featured, 0, 8) as $product)
+                    @include('partials.product-card', ['product' => $product])
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- 6. Bespoke Craftsmanship & Crest Atelier Banner --}}
+    <section class="py-24 bg-obsidian-950 border-t border-gold-400/15">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-6 reveal-fade">
+                    <div class="relative rounded-xl overflow-hidden border border-gold-400/30 shadow-2xl">
+                        <img src="/images/oud-royale-attar.jpg" alt="ADMERAH Bespoke Crest & Universal Packaging" class="w-full h-auto object-cover">
+                    </div>
+                </div>
+                <div class="lg:col-span-6 space-y-6 reveal-fade">
+                    <p class="text-xs tracking-[0.3em] uppercase text-gold-400">The ADMERAH® Standard</p>
+                    <h2 class="font-serif text-4xl sm:text-5xl text-ivory-100 leading-tight">
+                        Bespoke Finishes, <br><span class="italic text-gold-gradient">Heirloom Craftsmanship</span>
+                    </h2>
+                    <p class="text-sm sm:text-base text-ivory-300 leading-relaxed">
+                        Every ADMERAH piece is finished with our signature arched crest — available in embossed champagne gold, matte obsidian, or clean ivory foil — paired with QR-authenticated provenance and hand-inspected materials.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                        <div class="p-4 rounded-lg bg-obsidian-900 border border-gold-400/20">
+                            <p class="font-serif text-lg text-gold-300">QR Provenance</p>
+                            <p class="text-xs text-ivory-400 mt-1">Scan to verify batch notes & leather origin.</p>
+                        </div>
+                        <div class="p-4 rounded-lg bg-obsidian-900 border border-gold-400/20">
+                            <p class="font-serif text-lg text-gold-300">Embossed Finish</p>
+                            <p class="text-xs text-ivory-400 mt-1">Textured gold, rose-gold & matte foil crests.</p>
+                        </div>
+                        <div class="p-4 rounded-lg bg-obsidian-900 border border-gold-400/20">
+                            <p class="font-serif text-lg text-gold-300">Gift Ready</p>
+                            <p class="text-xs text-ivory-400 mt-1">Velvet-lined obsidian collector boxes.</p>
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <a href="{{ route('atelier') }}" class="inline-flex items-center gap-2 border border-gold-400/55 hover:bg-gold-gradient hover:text-obsidian-950 text-gold-200 text-xs tracking-[0.22em] uppercase px-7 py-3.5 rounded transition">
+                            Step Inside Our Atelier →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
 @endsection

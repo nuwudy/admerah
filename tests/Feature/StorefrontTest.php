@@ -10,7 +10,8 @@ uses(RefreshDatabase::class);
 
 test('admerah storefront pages render successfully', function () {
     $this->get('/')->assertStatus(200)->assertSee('ADMERAH');
-    $this->get('/collections')->assertStatus(200)->assertSee('All Collections');
+    $this->get('/collections')->assertStatus(200)->assertSee('All Collections')->assertSee('YOUR BASKET');
+    $this->get('/store')->assertStatus(200)->assertSee('All Collections')->assertSee('Swipe Right to Basket');
     $this->get('/collections?category=fragrances')->assertStatus(200)->assertSee('Ultimate Discovery Pack');
     $this->get('/collections?gender=men')->assertStatus(200)->assertSee('Sovereign Full-Grain Bifold Wallet');
     $this->get('/collections?gender=women')->assertStatus(200)->assertSee('Monarch Structured Leather Tote');
