@@ -483,5 +483,433 @@
 
     <script>
         window.ADMERAH_PRODUCTS = @json($allProducts);
+
+        (function () {
+            if (window.__ADMERAH_STORE_FEED_BOUND) return;
+            window.__ADMERAH_STORE_FEED_BOUND = true;
+
+            const STORAGE_KEY = 'admerah_bag_v1';
+            const formatINR = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+
+            const loadItems = () => {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch {
+                    return [];
+                }
+            };
+
+            const saveItems = (items) => {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+                } catch {}
+                if (window.Admerah) {
+                    window.Admerah.items = items;
+                }
+            };
+
+            const showToast = (msg) => {
+                const toast = document.getElementById('admerah-toast');
+                const text = document.getElementById('admerah-toast-text');
+                if (!toast || !text) return;
+                text.textContent = msg;
+                toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                clearTimeout(window.__admerahToastTimer);
+                window.__admerahToastTimer = setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                }, 2600);
+            };
+
+            const renderItemRow = (item, idx, compact) => `
+                <div class="flex gap-3 ${compact ? 'py-3' : 'py-4'} border-b border-gold-400/15">
+                    <a href="/product/${item.slug}" class="${compact ? 'w-14 h-16' : 'w-20 h-24'} shrink-0 overflow-hidden rounded-lg border border-gold-400/25 bg-obsidian-800">
+                        <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />
+                    </a>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-start justify-between gap-2">
+                            <a href="/product/${item.slug}" class="font-serif ${compact ? 'text-sm' : 'text-base'} text-ivory-100 hover:text-gold-300 transition truncate">${item.name}</a>
+                            <button type="button" data-store-remove="${idx}" class="text-ivory-400 hover:text-gold-300 text-xs cursor-pointer" aria-label="Remove">✕</button>
+                        </div>
+                        <p class="text-[11px] text-ivory-400 truncate mt-0.5">${item.variant || 'Standard'}</p>
+                        <div class="flex items-center justify-between mt-2">
+                            <div class="inline-flex items-center border border-gold-400/25 rounded">
+                                <button type="button" data-store-dec="${idx}" class="px-2 py-0.5 text-xs text-ivory-200 hover:text-gold-300 cursor-pointer">−</button>
+                                <span class="px-2 py-0.5 text-xs text-ivory-100">${item.qty}</span>
+                                <button type="button" data-store-inc="${idx}" class="px-2 py-0.5 text-xs text-ivory-200 hover:text-gold-300 cursor-pointer">+</button>
+                            </div>
+                            <span class="text-sm font-medium text-gold-300">${formatINR(item.price * item.qty)}</span>
+                        </div>
+                    </div>
+                </div>`;
+
+            const renderAllBaskets = () => {
+                const items = loadItems();
+                const count = items.reduce((s, i) => s + Number(i.qty || 1), 0);
+                const sub = items.reduce((s, i) => s + Number(i.price || 0) * Number(i.qty || 1), 0);
+                const shipping = sub === 0 ? 0 : sub >= 1999 ? 0 : 99;
+                const total = sub + shipping;
+
+                // Header & panel badges
+                document.querySelectorAll('[data-bag-count]').forEach((el) => {
+                    el.textContent = count;
+                    if (el.closest('#main-navbar')) {
+                        el.classList.toggle('opacity-0', count === 0);
+                    }
+                });
+
+                // Desktop 30% Sticky Right Basket
+                const liveItems = document.getElementById('live-basket-items');
+                const liveEmpty = document.getElementById('live-basket-empty');
+                const liveFooter = document.getElementById('live-basket-footer');
+                const liveClear = document.getElementById('live-basket-clear');
+                const liveShipping = document.getElementById('live-basket-shipping');
+
+                if (liveItems && liveEmpty && liveFooter) {
+                    if (!items.length) {
+                        liveItems.innerHTML = '';
+                        liveEmpty.classList.remove('hidden');
+                        liveFooter.classList.add('hidden');
+                        if (liveClear) liveClear.classList.add('hidden');
+                        if (liveShipping) liveShipping.textContent = 'Swipe any product right to drop it here';
+                    } else {
+                        liveEmpty.classList.add('hidden');
+                        liveFooter.classList.remove('hidden');
+                        if (liveClear) liveClear.classList.remove('hidden');
+                        if (liveShipping) {
+                            liveShipping.innerHTML = sub >= 1999
+                                ? '<span class="text-gold-300">✦ Free Express Delivery unlocked</span>'
+                                : `Add ${formatINR(1999 - sub)} more for free shipping`;
+                        }
+                        liveItems.innerHTML = items.map((it, idx) => renderItemRow(it, idx, true)).join('');
+                        const elSub = document.getElementById('live-basket-subtotal');
+                        const elShip = document.getElementById('live-basket-ship-cost');
+                        const elTot = document.getElementById('live-basket-total');
+                        if (elSub) elSub.textContent = formatINR(sub);
+                        if (elShip) elShip.textContent = shipping === 0 ? 'Free (₹0)' : formatINR(shipping);
+                        if (elTot) elTot.textContent = formatINR(total);
+                    }
+                }
+
+                // Slide-over Bag Drawer (for mobile dock tap)
+                const drawerItems = document.getElementById('bag-items');
+                const drawerEmpty = document.getElementById('bag-empty');
+                const drawerFooter = document.getElementById('bag-footer');
+                const drawerSubtotal = document.getElementById('bag-subtotal');
+                if (drawerItems && drawerEmpty && drawerFooter) {
+                    if (!items.length) {
+                        drawerItems.innerHTML = '';
+                        drawerEmpty.classList.remove('hidden');
+                        drawerFooter.classList.add('hidden');
+                    } else {
+                        drawerEmpty.classList.add('hidden');
+                        drawerFooter.classList.remove('hidden');
+                        if (drawerSubtotal) drawerSubtotal.textContent = formatINR(sub);
+                        drawerItems.innerHTML = items.map((it, idx) => renderItemRow(it, idx, false)).join('');
+                    }
+                }
+
+                // Mobile Bottom Live Basket Dock
+                const dockThumbs = document.getElementById('mobile-dock-thumbs');
+                const dockTitle = document.getElementById('mobile-dock-title');
+                const dockSub = document.getElementById('mobile-dock-sub');
+                const dockCta = document.getElementById('mobile-dock-cta');
+                const dockOpenBtn = document.getElementById('mobile-dock-open-btn');
+
+                if (dockThumbs && dockTitle && dockSub) {
+                    if (!items.length) {
+                        dockThumbs.innerHTML = '<div class="w-10 h-10 rounded-lg border border-gold-400/35 bg-obsidian-900 flex items-center justify-center text-gold-300 text-sm">🛍</div>';
+                        dockTitle.textContent = 'Your Basket (0)';
+                        dockSub.textContent = 'Swipe right on any product to add';
+                        if (dockCta) dockCta.classList.add('hidden');
+                        if (dockOpenBtn) dockOpenBtn.classList.remove('hidden');
+                    } else {
+                        dockThumbs.innerHTML = items.slice(0, 3).map((it) =>
+                            `<img src="${it.image}" alt="${it.name}" class="w-10 h-10 rounded-lg object-cover border-2 border-obsidian-950 ring-1 ring-gold-400/50 bg-obsidian-900">`
+                        ).join('');
+                        dockTitle.textContent = `${count} ${count === 1 ? 'Item' : 'Items'} · ${formatINR(total)}`;
+                        dockSub.textContent = 'Tap to view items or checkout';
+                        if (dockCta) dockCta.classList.remove('hidden');
+                        if (dockOpenBtn) dockOpenBtn.classList.add('hidden');
+                    }
+                }
+            };
+
+            const addToBasket = (product) => {
+                const items = loadItems();
+                const variant = product.variant || 'Standard';
+                const existing = items.find((i) => i.slug === product.slug && (i.variant || 'Standard') === variant);
+                if (existing) {
+                    existing.qty = Number(existing.qty || 1) + Number(product.qty || 1);
+                } else {
+                    items.push({
+                        slug: product.slug,
+                        name: product.name,
+                        price: Number(product.price),
+                        image: product.image,
+                        category: product.category || '',
+                        variant,
+                        qty: Number(product.qty || 1),
+                    });
+                }
+                saveItems(items);
+                renderAllBaskets();
+
+                const panel = document.getElementById('live-basket-panel');
+                if (panel) {
+                    panel.classList.remove('basket-pulse');
+                    void panel.offsetWidth;
+                    panel.classList.add('basket-pulse');
+                }
+                showToast(`Added "${product.name}" to your basket`);
+            };
+
+            // Quick-View Modal state
+            let qvProduct = null;
+            let qvVariant = 'Standard';
+            const qvModal = document.getElementById('product-quickview-modal');
+
+            const openQV = (slug) => {
+                const p = (window.ADMERAH_PRODUCTS || []).find((x) => x.slug === slug);
+                if (!p || !qvModal) return;
+                qvProduct = p;
+                qvVariant = (p.variants && p.variants[0]) || 'Standard';
+
+                document.getElementById('qv-main-img').src = p.image;
+                document.getElementById('qv-main-img').alt = p.name;
+                document.getElementById('qv-category').textContent = `${p.category_label} · ${p.gender}`;
+                document.getElementById('qv-name').textContent = p.name;
+                document.getElementById('qv-subtitle').textContent = p.subtitle || '';
+                document.getElementById('qv-price').textContent = formatINR(p.price);
+                document.getElementById('qv-compare').textContent = p.compare_price && p.compare_price > p.price ? formatINR(p.compare_price) : '';
+                document.getElementById('qv-description').textContent = p.short_description || '';
+                document.getElementById('qv-full-link').href = `/product/${p.slug}`;
+
+                const gallery = p.gallery && p.gallery.length ? p.gallery : [p.image];
+                document.getElementById('qv-thumbs').innerHTML = gallery.map((img, i) => `
+                    <button type="button" data-qv-thumb="${img}" class="w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${i === 0 ? 'border-gold-400' : 'border-gold-400/20 opacity-75'}">
+                        <img src="${img}" alt="" class="w-full h-full object-cover">
+                    </button>`).join('');
+
+                const variants = p.variants && p.variants.length ? p.variants : ['Standard'];
+                document.getElementById('qv-variants').innerHTML = variants.map((v, i) => `
+                    <button type="button" data-qv-variant="${v}" class="px-3.5 py-1.5 rounded-full text-xs border cursor-pointer transition ${i === 0 ? 'border-gold-400 bg-gold-400/15 text-gold-200' : 'border-gold-400/20 text-ivory-300'}">${v}</button>`).join('');
+
+                const notesWrap = document.getElementById('qv-notes-wrap');
+                const notesEl = document.getElementById('qv-notes');
+                if (p.notes && Object.keys(p.notes).length) {
+                    notesWrap.classList.remove('hidden');
+                    notesEl.innerHTML = Object.entries(p.notes).map(([k, v]) => `<p><strong class="text-gold-200">${k}:</strong> ${v}</p>`).join('');
+                } else {
+                    notesWrap.classList.add('hidden');
+                }
+
+                qvModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            };
+
+            const closeQV = () => {
+                if (!qvModal) return;
+                qvModal.classList.add('hidden');
+                document.body.style.overflow = '';
+            };
+
+            // Delegated click handlers
+            document.addEventListener('click', (e) => {
+                // + Add to Basket button on feed card
+                const feedAdd = e.target.closest('[data-feed-add-btn]');
+                if (feedAdd) {
+                    e.preventDefault();
+                    const wrap = feedAdd.closest('.swipe-card-wrap');
+                    if (wrap) {
+                        addToBasket({
+                            slug: wrap.dataset.slug,
+                            name: wrap.dataset.name,
+                            price: wrap.dataset.price,
+                            image: wrap.dataset.image,
+                            category: wrap.dataset.categoryLabel,
+                            variant: wrap.dataset.variant || 'Standard',
+                            qty: 1,
+                        });
+                    }
+                    return;
+                }
+
+                // Variant pill inside feed card
+                const cardVar = e.target.closest('[data-card-variant-btn]');
+                if (cardVar) {
+                    const wrap = cardVar.closest('.swipe-card-wrap');
+                    if (wrap) {
+                        wrap.dataset.variant = cardVar.dataset.cardVariantBtn;
+                        wrap.querySelectorAll('[data-card-variant-btn]').forEach((b) => {
+                            const active = b === cardVar;
+                            b.classList.toggle('border-gold-400', active);
+                            b.classList.toggle('bg-gold-400/15', active);
+                            b.classList.toggle('text-gold-200', active);
+                            b.classList.toggle('border-gold-400/20', !active);
+                            b.classList.toggle('text-ivory-300', !active);
+                        });
+                    }
+                    return;
+                }
+
+                // Image variation thumbnail inside feed card
+                const varImg = e.target.closest('[data-card-variation]');
+                if (varImg) {
+                    const wrap = varImg.closest('.swipe-card-wrap');
+                    if (wrap) {
+                        const mainImg = wrap.querySelector('[data-card-main-img]');
+                        if (mainImg) mainImg.src = varImg.dataset.cardVariation;
+                        wrap.dataset.image = varImg.dataset.cardVariation;
+                        wrap.querySelectorAll('[data-card-variation]').forEach((b) => {
+                            const active = b === varImg;
+                            b.classList.toggle('border-gold-400', active);
+                            b.classList.toggle('border-gold-400/20', !active);
+                            b.classList.toggle('opacity-70', !active);
+                        });
+                    }
+                    return;
+                }
+
+                // Basket quantity / remove / clear
+                const inc = e.target.closest('[data-store-inc]');
+                if (inc) {
+                    const items = loadItems();
+                    const idx = Number(inc.dataset.storeInc);
+                    if (items[idx]) { items[idx].qty++; saveItems(items); renderAllBaskets(); }
+                    return;
+                }
+                const dec = e.target.closest('[data-store-dec]');
+                if (dec) {
+                    const items = loadItems();
+                    const idx = Number(dec.dataset.storeDec);
+                    if (items[idx]) {
+                        items[idx].qty--;
+                        if (items[idx].qty <= 0) items.splice(idx, 1);
+                        saveItems(items); renderAllBaskets();
+                    }
+                    return;
+                }
+                const rem = e.target.closest('[data-store-remove]');
+                if (rem) {
+                    const items = loadItems();
+                    items.splice(Number(rem.dataset.storeRemove), 1);
+                    saveItems(items); renderAllBaskets();
+                    return;
+                }
+                if (e.target.id === 'live-basket-clear') {
+                    saveItems([]); renderAllBaskets();
+                    showToast('Basket cleared');
+                    return;
+                }
+
+                // Quick-View modal triggers & actions
+                const qvOpen = e.target.closest('[data-open-quickview]');
+                if (qvOpen) {
+                    e.preventDefault();
+                    openQV(qvOpen.dataset.openQuickview);
+                    return;
+                }
+                if (e.target.id === 'qv-close' || e.target === qvModal) {
+                    closeQV();
+                    return;
+                }
+                const qvThumb = e.target.closest('[data-qv-thumb]');
+                if (qvThumb) {
+                    document.getElementById('qv-main-img').src = qvThumb.dataset.qvThumb;
+                    document.querySelectorAll('[data-qv-thumb]').forEach((t) => {
+                        t.classList.toggle('border-gold-400', t === qvThumb);
+                        t.classList.toggle('border-gold-400/20', t !== qvThumb);
+                        t.classList.toggle('opacity-75', t !== qvThumb);
+                    });
+                    return;
+                }
+                const qvVar = e.target.closest('[data-qv-variant]');
+                if (qvVar) {
+                    qvVariant = qvVar.dataset.qvVariant;
+                    document.querySelectorAll('[data-qv-variant]').forEach((b) => {
+                        const active = b === qvVar;
+                        b.classList.toggle('border-gold-400', active);
+                        b.classList.toggle('bg-gold-400/15', active);
+                        b.classList.toggle('text-gold-200', active);
+                        b.classList.toggle('border-gold-400/20', !active);
+                        b.classList.toggle('text-ivory-300', !active);
+                    });
+                    return;
+                }
+                if (e.target.id === 'qv-add-btn' && qvProduct) {
+                    addToBasket({
+                        slug: qvProduct.slug,
+                        name: qvProduct.name,
+                        price: qvProduct.price,
+                        image: document.getElementById('qv-main-img').src || qvProduct.image,
+                        category: qvProduct.category_label,
+                        variant: qvVariant,
+                        qty: 1,
+                    });
+                    closeQV();
+                }
+            });
+
+            // Swipe-Right-to-Basket (Touch + Mouse Drag)
+            document.querySelectorAll('.swipe-card-wrap').forEach((wrap) => {
+                const card = wrap.querySelector('.swipe-card-inner');
+                if (!card) return;
+                let startX = 0, startY = 0, dx = 0, tracking = false, horizontal = false;
+
+                const onStart = (x, y, target) => {
+                    if (target.closest('button, a, input, select')) return;
+                    startX = x; startY = y; dx = 0; tracking = true; horizontal = false;
+                };
+                const onMove = (x, y, ev) => {
+                    if (!tracking) return;
+                    const mx = x - startX, my = y - startY;
+                    if (!horizontal) {
+                        if (Math.abs(my) > 14 && Math.abs(my) > Math.abs(mx)) { tracking = false; return; }
+                        if (mx > 16 && Math.abs(mx) > Math.abs(my)) { horizontal = true; wrap.classList.add('is-swiping'); }
+                    }
+                    if (horizontal) {
+                        if (ev && ev.cancelable) ev.preventDefault();
+                        dx = Math.max(0, Math.min(mx, 170));
+                        card.style.transform = `translateX(${dx}px)`;
+                    }
+                };
+                const onEnd = () => {
+                    if (!tracking) return;
+                    tracking = false;
+                    wrap.classList.remove('is-swiping');
+                    if (horizontal && dx >= 75) {
+                        card.style.transform = 'translateX(120px)';
+                        setTimeout(() => { card.style.transform = ''; }, 180);
+                        addToBasket({
+                            slug: wrap.dataset.slug,
+                            name: wrap.dataset.name,
+                            price: wrap.dataset.price,
+                            image: wrap.dataset.image,
+                            category: wrap.dataset.categoryLabel,
+                            variant: wrap.dataset.variant || 'Standard',
+                            qty: 1,
+                        });
+                    } else {
+                        card.style.transform = '';
+                    }
+                };
+
+                card.addEventListener('touchstart', (ev) => onStart(ev.touches[0].clientX, ev.touches[0].clientY, ev.target), { passive: true });
+                card.addEventListener('touchmove', (ev) => onMove(ev.touches[0].clientX, ev.touches[0].clientY, ev), { passive: false });
+                card.addEventListener('touchend', onEnd);
+                card.addEventListener('touchcancel', onEnd);
+                card.addEventListener('mousedown', (ev) => { if (ev.button === 0) onStart(ev.clientX, ev.clientY, ev.target); });
+                window.addEventListener('mousemove', (ev) => onMove(ev.clientX, ev.clientY, ev));
+                window.addEventListener('mouseup', onEnd);
+            });
+
+            // Initial render on page load
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', renderAllBaskets);
+            } else {
+                renderAllBaskets();
+            }
+        })();
     </script>
 @endsection

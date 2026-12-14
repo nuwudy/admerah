@@ -16,9 +16,11 @@ class AdmerahStore {
 
         this.initUI();
         this.renderBag();
-        this.initSwipeCards();
-        this.initFeedFilters();
-        this.initQuickView();
+        if (!window.__ADMERAH_STORE_FEED_BOUND) {
+            this.initSwipeCards();
+            this.initFeedFilters();
+            this.initQuickView();
+        }
         this.initScrollReveal();
         this.initNavbarScroll();
         this.initNewsletter();
@@ -607,9 +609,10 @@ class AdmerahStore {
                 return;
             }
 
-            // Feed Card "+ Add to Basket" Button
+            // Feed Card "+ Add to Basket" Button (skip if inline store script already bound)
             const feedAdd = e.target.closest('[data-feed-add-btn]');
             if (feedAdd) {
+                if (window.__ADMERAH_STORE_FEED_BOUND) return;
                 const wrap = feedAdd.closest('.swipe-card-wrap');
                 if (wrap) {
                     this.add(
