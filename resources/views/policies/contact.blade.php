@@ -3,6 +3,20 @@
 @section('title', 'Contact Us — ADMERAH® Concierge')
 
 @section('content')
+    <style>
+        .admerah-contact-grid {
+            display: grid;
+            grid-template-columns: minmax(300px, 0.9fr) minmax(0, 1.3fr);
+            gap: 2.5rem;
+            align-items: start;
+        }
+        @media (max-width: 1023px) {
+            .admerah-contact-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+
     <section class="bg-obsidian-900 border-b border-gold-400/15 py-16 admerah-wave-bg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <p class="text-xs tracking-[0.3em] uppercase text-gold-400">Client Concierge</p>
@@ -15,9 +29,9 @@
 
     <section class="py-16 bg-obsidian-950">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <div class="admerah-contact-grid">
                 {{-- Left: Official Business & Support Details (Required by Razorpay KYC) --}}
-                <div class="lg:col-span-5 space-y-6">
+                <div class="min-w-0 space-y-6">
                     <div class="p-7 rounded-xl bg-obsidian-900 border border-gold-400/25 space-y-6">
                         <div>
                             <p class="text-[11px] tracking-[0.25em] uppercase text-gold-400">Merchant & Operating Details</p>
@@ -66,7 +80,7 @@
                 </div>
 
                 {{-- Right: Concierge Inquiry Form --}}
-                <div class="lg:col-span-7">
+                <div class="min-w-0">
                     <div class="p-8 rounded-xl bg-obsidian-900 border border-gold-400/25">
                         <h2 class="font-serif text-3xl text-ivory-100">Send Us a Message</h2>
                         <p class="text-sm text-ivory-400 mt-1">Include your Order Reference ID if inquiring about an existing purchase.</p>

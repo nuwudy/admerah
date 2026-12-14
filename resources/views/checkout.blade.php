@@ -3,6 +3,45 @@
 @section('title', 'Secure Checkout — ADMERAH®')
 
 @section('content')
+    <style>
+        .admerah-checkout-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(340px, 0.95fr);
+            gap: 2.5rem;
+            align-items: start;
+            width: 100%;
+        }
+        .admerah-checkout-summary {
+            position: sticky;
+            top: 6.5rem;
+        }
+        .admerah-row-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        .admerah-row-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        @media (max-width: 1023px) {
+            .admerah-checkout-grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 1.75rem;
+            }
+            .admerah-checkout-summary {
+                position: static;
+            }
+        }
+        @media (max-width: 639px) {
+            .admerah-row-2,
+            .admerah-row-3 {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
+
     <section class="bg-obsidian-900 border-b border-gold-400/15 py-12 admerah-wave-bg">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -42,9 +81,9 @@
             </div>
 
             {{-- Main Checkout Grid --}}
-            <div id="checkout-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <div id="checkout-grid" class="admerah-checkout-grid">
                 {{-- Left: Shipping & Payment Form --}}
-                <form id="checkout-form" action="{{ route('checkout.store') }}" method="POST" class="lg:col-span-7 space-y-8">
+                <form id="checkout-form" action="{{ route('checkout.store') }}" method="POST" class="min-w-0 space-y-8">
                     @csrf
                     <input type="hidden" name="items_json" id="checkout-items-json" value="[]">
                     <input type="hidden" name="subtotal" id="checkout-subtotal-input" value="0">
@@ -54,7 +93,7 @@
                     <div class="p-6 sm:p-8 rounded-xl bg-obsidian-900 border border-gold-400/20 space-y-5">
                         <h2 class="font-serif text-2xl text-gold-300">1. Contact & Shipping Address</h2>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="admerah-row-2">
                             <div>
                                 <label class="block text-[11px] tracking-[0.18em] uppercase text-ivory-300 mb-1.5">Full Name *</label>
                                 <input type="text" name="full_name" required class="w-full bg-obsidian-950 border border-gold-400/25 focus:border-gold-400 focus:outline-none px-4 py-3 text-sm text-ivory-100 rounded">
@@ -75,7 +114,7 @@
                             <input type="text" name="address" required placeholder="House / Flat No., Street, Area" class="w-full bg-obsidian-950 border border-gold-400/25 focus:border-gold-400 focus:outline-none px-4 py-3 text-sm text-ivory-100 rounded">
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="admerah-row-3">
                             <div>
                                 <label class="block text-[11px] tracking-[0.18em] uppercase text-ivory-300 mb-1.5">City *</label>
                                 <input type="text" name="city" required class="w-full bg-obsidian-950 border border-gold-400/25 focus:border-gold-400 focus:outline-none px-4 py-3 text-sm text-ivory-100 rounded">
@@ -135,7 +174,7 @@
                 </form>
 
                 {{-- Right: Order Summary --}}
-                <aside class="lg:col-span-5 p-6 sm:p-8 rounded-xl bg-obsidian-900 border border-gold-400/25 space-y-6 lg:sticky lg:top-28">
+                <aside class="admerah-checkout-summary min-w-0 p-6 sm:p-8 rounded-xl bg-obsidian-900 border border-gold-400/25 space-y-6">
                     <h2 class="font-serif text-2xl text-gold-300">Order Summary</h2>
 
                     <div id="checkout-items" class="divide-y divide-gold-400/15 max-h-80 overflow-y-auto pr-1"></div>
