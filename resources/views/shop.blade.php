@@ -38,6 +38,8 @@
                 right: 0;
                 bottom: 0;
                 z-index: 38;
+                max-height: 76px;
+                overflow: hidden;
                 background: rgba(14, 12, 10, 0.96);
                 backdrop-filter: blur(18px);
                 -webkit-backdrop-filter: blur(18px);
@@ -523,8 +525,8 @@
 
             const renderItemRow = (item, idx, compact) => `
                 <div class="flex gap-3 ${compact ? 'py-3' : 'py-4'} border-b border-gold-400/15">
-                    <a href="/product/${item.slug}" class="${compact ? 'w-14 h-16' : 'w-20 h-24'} shrink-0 overflow-hidden rounded-lg border border-gold-400/25 bg-obsidian-800">
-                        <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />
+                    <a href="/product/${item.slug}" style="width:${compact ? 56 : 72}px;height:${compact ? 64 : 84}px;flex-shrink:0;" class="overflow-hidden rounded-lg border border-gold-400/25 bg-obsidian-800 block">
+                        <img src="${item.image}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;display:block;" />
                     </a>
                     <div class="flex-1 min-w-0">
                         <div class="flex items-start justify-between gap-2">
@@ -618,14 +620,14 @@
 
                 if (dockThumbs && dockTitle && dockSub) {
                     if (!items.length) {
-                        dockThumbs.innerHTML = '<div class="w-10 h-10 rounded-lg border border-gold-400/35 bg-obsidian-900 flex items-center justify-center text-gold-300 text-sm">🛍</div>';
+                        dockThumbs.innerHTML = '<div style="width:40px;height:40px;flex-shrink:0;" class="rounded-lg border border-gold-400/35 bg-obsidian-900 flex items-center justify-center text-gold-300 text-sm">🛍</div>';
                         dockTitle.textContent = 'Your Basket (0)';
                         dockSub.textContent = 'Swipe right on any product to add';
                         if (dockCta) dockCta.classList.add('hidden');
                         if (dockOpenBtn) dockOpenBtn.classList.remove('hidden');
                     } else {
                         dockThumbs.innerHTML = items.slice(0, 3).map((it) =>
-                            `<img src="${it.image}" alt="${it.name}" class="w-10 h-10 rounded-lg object-cover border-2 border-obsidian-950 ring-1 ring-gold-400/50 bg-obsidian-900">`
+                            `<img src="${it.image}" alt="${it.name}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;flex-shrink:0;border:2px solid #080706;" class="bg-obsidian-900">`
                         ).join('');
                         dockTitle.textContent = `${count} ${count === 1 ? 'Item' : 'Items'} · ${formatINR(total)}`;
                         dockSub.textContent = 'Tap to view items or checkout';
