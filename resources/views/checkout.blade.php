@@ -169,6 +169,7 @@
         </div>
     </section>
 
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const STORAGE_KEY = 'admerah_bag_v1';
@@ -206,7 +207,7 @@
 
             list.innerHTML = items.map((item) => `
                 <div class="py-3.5 flex gap-3.5 items-center">
-                    <img src="${item.image}" alt="${item.name}" class="w-14 h-16 object-cover rounded border border-gold-400/20 bg-obsidian-950 shrink-0">
+                    <img src="${item.image}" alt="${item.name}" style="width:56px;height:64px;object-fit:cover;flex-shrink:0;" class="rounded border border-gold-400/20 bg-obsidian-950">
                     <div class="flex-1 min-w-0">
                         <p class="font-serif text-base text-ivory-100 truncate">${item.name}</p>
                         <p class="text-xs text-ivory-400">${item.variant} · Qty ${item.qty}</p>
@@ -219,41 +220,155 @@
             const errEl = document.getElementById('checkout-error');
             const submitBtn = document.getElementById('checkout-submit-btn');
 
+            const showError = (msg) => {
+                errEl.textContent = msg;
+                errEl.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Pay & Place Order';
+            };
+
+            const showConfirmed = (msg) => {
+                localStorage.removeItem(STORAGE_KEY);
+                if (window.Admerah) window.Admerah.clear();
+                grid.classList.add('hidden');
+                document.getElementById('checkout-confirmed-message').textContent = msg;
+                confirmed.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
             form.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 errEl.classList.add('hidden');
+
+                const formData = new FormData(form);
+                const paymentMethod = formData.get('payment_method');
+
+                // Cash on Delivery flow
+                if (paymentMethod === 'cod') {
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Confirming COD Order...';
+                    try {
+                        const res = await fetch(form.action, {
+                            method: 'POST',
+                            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                            body: formData,
+                        });
+                        const data = await res.json();
+                        if (!res.ok) {
+                            showError(data.message || 'Please complete all required fields and accept the policies.');
+                            return;
+                        }
+                        showConfirmed(data.message);
+                    } catch {
+                        showError('Connection error. Please try again.');
+                    }
+                    return;
+                }
+
+                // Razorpay Standard Web Checkout flow
+                if (typeof window.Razorpay === 'undefined') {
+                    showError('Razorpay Checkout script failed to load. Please check your internet connection and refresh.');
+                    return;
+                }
+
                 submitBtn.disabled = true;
-                submitBtn.textContent = 'Processing Order...';
+                submitBtn.textContent = 'Initializing Razorpay...';
 
                 try {
-                    const res = await fetch(form.action, {
+                    // STEP 1: Create Razorpay Order on Backend
+                    const orderPayload = {
+                        amount: Math.round(total * 100), // paise
+                        currency: 'INR',
+                        full_name: formData.get('full_name'),
+                        email: formData.get('email'),
+                        phone: formData.get('phone'),
+                        address: formData.get('address'),
+                        city: formData.get('city'),
+                        state: formData.get('state'),
+                        pincode: formData.get('pincode'),
+                        subtotal,
+                        shipping,
+                        total,
+                        items,
+                    };
+
+                    const createRes = await fetch('/api/create-order', {
                         method: 'POST',
                         headers: {
+                            'Content-Type': 'application/json',
                             Accept: 'application/json',
-                            'X-Requested-With': 'XMLHttpRequest',
                         },
-                        body: new FormData(form),
+                        body: JSON.stringify(orderPayload),
                     });
-                    const data = await res.json();
-                    if (!res.ok) {
-                        errEl.textContent = data.message || 'Please complete all required fields and accept the policies.';
-                        errEl.classList.remove('hidden');
-                        submitBtn.disabled = false;
-                        submitBtn.textContent = 'Pay & Place Order';
+
+                    const orderData = await createRes.json();
+                    if (!createRes.ok || !orderData.order_id) {
+                        showError(orderData.error || 'Could not initiate Razorpay payment. Please try again.');
                         return;
                     }
 
-                    localStorage.removeItem(STORAGE_KEY);
-                    if (window.Admerah) window.Admerah.clear();
-                    grid.classList.add('hidden');
-                    document.getElementById('checkout-confirmed-message').textContent = data.message;
-                    confirmed.classList.remove('hidden');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    // STEP 2: Open Razorpay Checkout Modal
+                    const options = {
+                        key: orderData.key_id || @json($razorpayKeyId ?? ''),
+                        amount: orderData.amount,
+                        currency: orderData.currency || 'INR',
+                        name: 'ADMERAH®',
+                        description: 'Luxury Perfumes, Fine Leather & Apparel',
+                        order_id: orderData.order_id,
+                        prefill: {
+                            name: formData.get('full_name') || '',
+                            email: formData.get('email') || '',
+                            contact: formData.get('phone') || '',
+                        },
+                        theme: {
+                            color: '#D4AF37',
+                        },
+                        modal: {
+                            ondismiss: function () {
+                                showError('Payment cancelled. Your bag is saved — you can try again whenever you are ready.');
+                            },
+                        },
+                        handler: async function (response) {
+                            submitBtn.textContent = 'Verifying Payment...';
+                            try {
+                                // STEP 3: Verify Payment Signature on Backend
+                                const verifyRes = await fetch('/api/verify-payment', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        Accept: 'application/json',
+                                    },
+                                    body: JSON.stringify({
+                                        razorpay_order_id: response.razorpay_order_id,
+                                        razorpay_payment_id: response.razorpay_payment_id,
+                                        razorpay_signature: response.razorpay_signature,
+                                    }),
+                                });
+
+                                const verifyData = await verifyRes.json();
+                                if (!verifyRes.ok || !verifyData.verified) {
+                                    showError(verifyData.error || 'Payment verification failed. Please contact admerahcare@gmail.com.');
+                                    return;
+                                }
+
+                                showConfirmed(verifyData.message);
+                            } catch {
+                                showError('Unable to verify payment signature right now. Please contact support with Payment ID: ' + response.razorpay_payment_id);
+                            }
+                        },
+                    };
+
+                    const rzp = new window.Razorpay(options);
+                    rzp.on('payment.failed', function (response) {
+                        const reason = response && response.error && response.error.description
+                            ? response.error.description
+                            : 'Payment failed. Please try another payment method.';
+                        showError('Payment Failed: ' + reason);
+                    });
+
+                    rzp.open();
                 } catch {
-                    errEl.textContent = 'Connection error. Please try again.';
-                    errEl.classList.remove('hidden');
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Pay & Place Order';
+                    showError('Network error while connecting to payment gateway. Please try again.');
                 }
             });
         });

@@ -51,7 +51,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <select name="status" onchange="this.form.submit()" class="bg-obsidian-950 border border-gold-400/25 text-xs text-ivory-200 rounded px-2.5 py-1.5 focus:border-gold-400 focus:outline-none">
-                                            @foreach (['pending', 'confirmed', 'dispatched', 'delivered', 'cancelled'] as $st)
+                                            @foreach (['pending', 'paid', 'confirmed', 'dispatched', 'delivered', 'cancelled'] as $st)
                                                 <option value="{{ $st }}" @selected($order->status === $st)>{{ ucfirst($st) }}</option>
                                             @endforeach
                                         </select>

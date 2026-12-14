@@ -83,7 +83,7 @@ class AdminController extends Controller
     public function updateOrderStatus(Request $request, Order $order)
     {
         $validated = $request->validate([
-            'status' => ['required', 'in:pending,confirmed,dispatched,delivered,cancelled'],
+            'status' => ['required', 'in:pending,paid,confirmed,dispatched,delivered,cancelled'],
         ]);
 
         $order->update(['status' => $validated['status']]);

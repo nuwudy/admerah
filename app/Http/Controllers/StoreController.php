@@ -75,7 +75,7 @@ class StoreController extends Controller
     public function checkout()
     {
         return view('checkout', [
-            'razorpayKey' => env('RAZORPAY_KEY', ''),
+            'razorpayKeyId' => config('services.razorpay.key_id'),
         ]);
     }
 
